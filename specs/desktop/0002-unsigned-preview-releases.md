@@ -2,7 +2,7 @@
 
 | Field | Value |
 | --- | --- |
-| Status | approved |
+| Status | implemented |
 | Area | desktop |
 | Owner | Repository maintainers |
 | Created | 2026-12-19 |
@@ -76,7 +76,9 @@ Use the preview packaging and release commands for unsigned GitHub prereleases. 
 
 | Criterion | Test | Verified |
 | --- | --- | --- |
-| AC-1 | `apps/desktop/tests/package-target.spec.ts`, `apps/desktop/tests/github-installer-config.spec.ts`, `apps/desktop/tests/desktop-package-environment.spec.ts` | ☐ |
-| AC-2 | `apps/desktop/tests/package-target.spec.ts`, `apps/desktop/tests/github-installer-config.spec.ts`, `apps/desktop/tests/desktop-package-environment.spec.ts` | ☐ |
-| AC-3, AC-4 | `apps/desktop/tests/desktop-github-release.spec.ts` | ☐ |
-| AC-5 | `apps/desktop/tests/github-provider.spec.ts`, `apps/desktop/tests/update-coordinator.spec.ts` | ☐ |
+| AC-1 | `apps/desktop/tests/package-target.spec.ts`, `apps/desktop/tests/github-installer-config.spec.ts`, `apps/desktop/tests/desktop-package-environment.spec.ts` | ☑ |
+| AC-2 | `apps/desktop/tests/package-target.spec.ts`, `apps/desktop/tests/github-installer-config.spec.ts`, `apps/desktop/tests/desktop-package-environment.spec.ts`, `apps/desktop/tests/desktop-policy-environment.spec.ts` | ☑ |
+| AC-3, AC-4 | `apps/desktop/tests/desktop-github-release.spec.ts` | ☑ |
+| AC-5 | `apps/desktop/tests/github-provider.spec.ts`, `apps/desktop/tests/update-coordinator.spec.ts` | ☑ |
+
+The focused Desktop suite passed 165 tests across 9 files and `pnpm exec tsc -p tsconfig.host.json --noEmit` passed. The clean checkout built `0.2.1-alpha.2.20261220.1`; `Get-AuthenticodeSignature` reports `NotSigned`, the packaged `resources/app-update.yml` contains `provider: github`, `owner: henriqqw`, `repo: SquidHarness`, and `channel: alpha` with no `publisherName`, and the packaged-runtime smoke passed with `--unsigned --preview`. The preview release command created draft `v0.2.1-alpha.2.20261220.1` from commit `6a9516653450c8fda6eee150857ff0992048e6f3` with the installer, `alpha.yml`, and blockmap; the draft was published as a prerelease at <https://github.com/henriqqw/SquidHarness/releases/tag/v0.2.1-alpha.2.20261220.1>. The public release feed lists the tag, the downloaded manifest matches the local manifest, the manifest SHA-512 matches the installer, and the installer URL returns HTTP 200 with 286831634 bytes. Live two-version discovery was not exercised because this is the first preview release; the provider and coordinator tests cover prerelease channel selection and downgrade protection.
