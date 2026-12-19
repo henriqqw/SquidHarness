@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseEnv } from 'node:util'
 import { resolveDesktopAppId, resolveMacOSNotarizationEnvironment, resolveMacOSSigningEnvironment, resolveNpmRegistry } from './desktop-release-environment.mjs'
-import { resolveDesktopAutoUpdatePublisher } from './desktop-auto-update-environment.mjs'
+import { resolveDesktopAutoUpdateEnvironment, resolveDesktopAutoUpdatePublisher } from './desktop-auto-update-environment.mjs'
 import { createWindowsTokenSigner } from './windows-sign.mjs'
 import { resolveDesktopPolicyEnvironment } from './desktop-policy-environment.mjs'
 import { resolveMacOSPackageSettings } from './macos-package-settings.mjs'
@@ -16,7 +16,7 @@ const APP_ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SHARED_SETTING = /^(?:SQUID_DESKTOP_(?:APP_ID|AUTO_UPDATE_ENV|UPDATE_PROVIDER|GITHUB_REPOSITORY|NPM_REGISTRY|MANDATORY_UPDATE_(?:CONFIG|(?:TEST|PROD)_ORIGIN))|DOWNLOAD_TEST_RELEASE_ID|DOWNLOAD_(?:TEST|PROD)_(?:ORIGIN|COS_BUCKET|COS_SECRET_ID|COS_SECRET_KEY))$/u
 const WINDOWS_SETTING = /^SQUID_DESKTOP_WINDOWS_(?:CER_FILE|SIGNTOOL|KEY_CONTAINER|TOKEN_PIN|SIGNATURE_CACHE_DIR|SIGNATURE_CACHE_CONCURRENCY)$/u
 const MACOS_SETTING = /^(?:SQUID_DESKTOP_MACOS_(?:SIGNING_IDENTITY|TEAM_ID|PACK_CONCURRENCY|DOWNLOAD_PROXY|NOTARIZATION_PROXY)|APPLE_(?:API_KEY|API_KEY_ID|API_ISSUER|ID|APP_SPECIFIC_PASSWORD|TEAM_ID|KEYCHAIN|KEYCHAIN_PROFILE)|CSC_(?:LINK|KEY_PASSWORD))$/u
-const AMBIENT_RELEASE_SETTING = /^(?:SQUID_DESKTOP_(?:APP_ID|AUTO_UPDATE_ENV|UPDATE_PROVIDER|GITHUB_REPOSITORY|MANDATORY_UPDATE_.*|WINDOWS_.*|MACOS_.*)|APPLE_.*|(?:WIN_)?CSC_.*|DOWNLOAD_(?:TEST|PROD)_.*)$/iu
+const AMBIENT_RELEASE_SETTING = /^(?:SQUID_DESKTOP_(?:APP_ID|AUTO_UPDATE_ENV|UPDATE_PROVIDER|GITHUB_REPOSITORY|UNSIGNED_PREVIEW|MANDATORY_UPDATE_.*|WINDOWS_.*|MACOS_.*)|APPLE_.*|(?:WIN_)?CSC_.*|DOWNLOAD_(?:TEST|PROD)_.*)$/iu
 const FILE_SETTINGS = ['SQUID_DESKTOP_WINDOWS_CER_FILE', 'SQUID_DESKTOP_WINDOWS_SIGNTOOL', 'APPLE_API_KEY', 'APPLE_KEYCHAIN', 'CSC_LINK']
 
 /**
@@ -86,15 +86,30 @@ function requireReadableFile(environment, name) {
  * Validate the packaging mode before preparation without invoking a token or Apple's services.
  * @param {NodeJS.ProcessEnv} environment Selected local defaults or file-owned release settings.
  * @param {{ platform: 'win32' | 'darwin', arch: string }} target Selected release target.
- * @param {{ unsigned?: boolean, prepareOnly?: boolean }} options Explicit packaging mode.
+ * @param {{ unsigned?: boolean, githubUpdates?: boolean, prepareOnly?: boolean }} options Explicit packaging mode.
  * @returns {void}
  */
 export function validateDesktopPackageEnvironment(environment, target, options = {}) {
   resolveDesktopAppId(environment)
   resolveNpmRegistry(environment)
-  if (target.platform !== 'darwin' || !options.unsigned) resolveDesktopPolicyEnvironment(environment)
+  const preview = options.unsigned === true && options.githubUpdates === true
+  if (preview && target.platform !== 'win32') {
+    throw new Error('desktop package: unsigned preview requires a Windows x64 target')
+  }
+  if (!preview && (target.platform !== 'darwin' || !options.unsigned)) resolveDesktopPolicyEnvironment(environment)
   if (target.platform === 'darwin') resolveMacOSPackageSettings(environment)
   else resolveWindowsPackageSettings(environment)
+  if (preview) {
+    if (resolveDesktopAutoUpdateEnvironment(environment) !== 'production') {
+      throw new Error('desktop package: unsigned GitHub preview requires SQUID_DESKTOP_AUTO_UPDATE_ENV=production')
+    }
+    if (environment.SQUID_DESKTOP_UPDATE_PROVIDER?.trim() !== 'github') {
+      throw new Error('desktop package: unsigned preview requires the GitHub update provider (SQUID_DESKTOP_UPDATE_PROVIDER=github)')
+    }
+    resolveDesktopAutoUpdatePublisher(environment, target.platform, target.arch,
+      environment.SQUID_DESKTOP_BUILD_VERSION ?? '0.0.0')
+    return
+  }
   if (options.unsigned) return
   if (!options.prepareOnly) resolveDesktopAutoUpdatePublisher(environment, target.platform, target.arch,
     environment.SQUID_DESKTOP_BUILD_VERSION ?? '0.0.0')

@@ -149,6 +149,7 @@ function writeReleaseRecord(
   target: DesktopPackageTarget,
   environment: NodeJS.ProcessEnv,
   artifactsRoot: string,
+  unsigned: boolean,
 ): void {
   const desktopVersion = packageVersion(join(APP_ROOT, 'package.json'), 'desktop package')
   const squidVersion = packageVersion(join(REPOSITORY_ROOT, 'package.json'), 'squid package')
@@ -169,7 +170,8 @@ function writeReleaseRecord(
     ...(publisher.provider === 'generic' ? { publicUrl: publisher.url } : {
       githubRepository: `${publisher.owner}/${publisher.repo}`,
     }),
-    // Upload reads this to tag the commit a production release was packaged from.
+    unsigned,
+    // Upload and GitHub release planning read this to identify the packaged commit.
     ...packaged === undefined ? {} : { commit: packaged.commit, dirty: packaged.dirty },
   }, null, 2)}\n`)
   renameSync(temporaryPath, recordPath)
@@ -255,9 +257,6 @@ export function parseDesktopPackageInvocation(
   if (values.unsigned && values['prepare-only']) throw new Error('desktop package: --unsigned cannot use --prepare-only')
   if (values['github-updates'] && target.platform !== 'win32') {
     throw new Error('desktop package: --github-updates currently supports Windows x64 only')
-  }
-  if (values['github-updates'] && values.unsigned) {
-    throw new Error('desktop package: GitHub update releases require a signed Windows package')
   }
   const requestedBuildVersion = values['build-version']?.trim()
   if (values['build-version'] !== undefined && (requestedBuildVersion === undefined || requestedBuildVersion === '')) {
@@ -429,19 +428,24 @@ export async function packageTarget(
   run: ReturnType<typeof createPackagingRun> | undefined,
 ): Promise<void> {
   const { target } = invocation
+  const preview = invocation.unsigned && invocation.githubUpdates
+  const packagingEnvironment: NodeJS.ProcessEnv = { ...environment }
+  if (preview) packagingEnvironment.SQUID_DESKTOP_UNSIGNED_PREVIEW = '1'
+  else delete packagingEnvironment.SQUID_DESKTOP_UNSIGNED_PREVIEW
   const execute = (args: readonly string[], env: NodeJS.ProcessEnv, cwd: string = APP_ROOT) => runPnpm(args, env, cwd, run)
   const journal = target.platform === 'darwin' ? process.env.SQUID_DESKTOP_PACKAGING_RUN_DIR : undefined
   const proxyEvent = (status: string) => { if (journal) recordPackagingEvent(journal, { type: 'notarization-proxy', status }) }
-  const mac = target.platform === 'darwin' ? resolveMacOSPackageSettings(environment) : undefined
+  const mac = target.platform === 'darwin' ? resolveMacOSPackageSettings(packagingEnvironment) : undefined
   const packArguments = mac === undefined ? [] : ['--concurrency', String(mac.packConcurrency)]
   const buildPaths = desktopTargetBuildPaths(target.name)
-  const releaseRecordPath = join(buildPaths.artifacts, desktopBuildRecordFilename(target.name))
-  if (!invocation.prepareOnly && !invocation.unsigned) {
+  const releaseRecordPath = join(preview ? buildPaths.unsignedArtifacts : buildPaths.artifacts,
+    desktopBuildRecordFilename(target.name))
+  if (!invocation.prepareOnly && (!invocation.unsigned || preview)) {
     rmSync(releaseRecordPath, { force: true })
     rmSync(`${releaseRecordPath}.tmp`, { force: true })
   }
   const buildEnv = withoutWindowsSigningEnvironment(withoutDesktopGithubReleaseCredentials(withoutDesktopUploadCredentials(
-    desktopElectronBuilderEnvironment(environment, invocation.unsigned))))
+    desktopElectronBuilderEnvironment(packagingEnvironment, invocation.unsigned))))
   const targetEnv: NodeJS.ProcessEnv = {
     ...buildEnv,
     SQUID_DESKTOP_TARGET_PLATFORM: target.platform,
@@ -450,7 +454,7 @@ export async function packageTarget(
   const downloadEnv = macOSDownloadEnvironment(targetEnv, mac?.downloadProxy)
   const electronBuilderEnv = desktopElectronBuilderEnvironment(downloadEnv, invocation.unsigned)
   for (const name of WINDOWS_SIGNING_ENV_NAMES) {
-    if (!invocation.unsigned && environment[name] !== undefined) electronBuilderEnv[name] = environment[name]
+    if (!invocation.unsigned && packagingEnvironment[name] !== undefined) electronBuilderEnv[name] = packagingEnvironment[name]
   }
   const signPrimaryRuntime = target.platform === 'win32' && !invocation.unsigned && !invocation.prepareOnly
   const signedStage = async (stage: string, operation: () => Promise<void>): Promise<void> => {
@@ -475,7 +479,7 @@ export async function packageTarget(
   if (signPrimaryRuntime) {
     if (run === undefined) throw new Error('desktop package: signed Windows packaging requires a supervised run')
     await signedStage('preflight', async () => {
-      await prepareWindowsSignatureCacheDirectory(resolveWindowsSignatureCacheDirectory(environment))
+      await prepareWindowsSignatureCacheDirectory(resolveWindowsSignatureCacheDirectory(packagingEnvironment))
       await run.run('preflight:windows-signing', process.execPath,
         ['--import', 'tsx/esm', join(APP_ROOT, 'scripts/windows-signing-preflight.ts')],
         { cwd: APP_ROOT, env: electronBuilderEnv, timeoutMs: 60_000 })
@@ -516,7 +520,7 @@ export async function packageTarget(
     await withMacOSNotarizationProxy(mac?.notarizationProxy, () => packageMacOSArtifacts({
       arch: target.arch,
       // electron-builder named these artifacts after the published version, so locating them uses the same identifier.
-      version: resolveDesktopBuildVersion(environment, packageVersion(join(APP_ROOT, 'package.json'), 'desktop package')),
+      version: resolveDesktopBuildVersion(packagingEnvironment, packageVersion(join(APP_ROOT, 'package.json'), 'desktop package')),
       artifactsRoot: buildPaths.artifacts,
       environment: electronBuilderEnv,
     }, artifact => execute(desktopElectronBuilderArguments(target, false, artifact), electronBuilderEnv)), undefined, undefined, proxyEvent)
@@ -525,12 +529,15 @@ export async function packageTarget(
     await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts'], targetEnv)
     const appPath = join(buildPaths.artifacts, target.arch === 'arm64' ? 'mac-arm64' : 'mac', 'SQUID.app')
     await withMacOSNotarizationProxy(mac?.notarizationProxy,
-      () => notarizeMacOS({ appPath, ...resolveMacOSNotarizationEnvironment(environment) }), undefined, undefined, proxyEvent)
+      () => notarizeMacOS({ appPath, ...resolveMacOSNotarizationEnvironment(packagingEnvironment) }), undefined, undefined, proxyEvent)
   } else {
     await signedStage('artifacts', () => execute(desktopElectronBuilderArguments(target, invocation.directory), electronBuilderEnv))
-    await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts', ...(invocation.unsigned ? ['--unsigned'] : [])], targetEnv)
+    await execute(['exec', 'tsx', 'scripts/smoke-packaged-runtime.ts',
+      ...(invocation.unsigned ? ['--unsigned'] : []), ...(preview ? ['--preview'] : [])], targetEnv)
   }
-  if (!invocation.directory && !invocation.unsigned) writeReleaseRecord(target, electronBuilderEnv, buildPaths.artifacts)
+  if (!invocation.directory && (!invocation.unsigned || preview)) {
+    writeReleaseRecord(target, electronBuilderEnv, preview ? buildPaths.unsignedArtifacts : buildPaths.artifacts, preview)
+  }
   if (journal) recordPackagingEvent(journal, { type: 'artifacts', directory: invocation.unsigned ? buildPaths.unsignedArtifacts : buildPaths.artifacts })
 }
 

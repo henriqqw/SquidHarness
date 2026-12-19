@@ -58,9 +58,17 @@ export function createElectronBuilderConfig(
     throw new Error('desktop package: SQUID_DESKTOP_UNSIGNED must be 0 or 1')
   }
   const unsigned = env.SQUID_DESKTOP_UNSIGNED === '1'
+  if (env.SQUID_DESKTOP_UNSIGNED_PREVIEW !== undefined && !['0', '1'].includes(env.SQUID_DESKTOP_UNSIGNED_PREVIEW)) {
+    throw new Error('desktop package: SQUID_DESKTOP_UNSIGNED_PREVIEW must be 0 or 1')
+  }
+  const preview = unsigned && env.SQUID_DESKTOP_UNSIGNED_PREVIEW === '1'
+  if (env.SQUID_DESKTOP_UNSIGNED_PREVIEW === '1' && !unsigned) {
+    throw new Error('desktop package: unsigned preview requires SQUID_DESKTOP_UNSIGNED=1')
+  }
   const packagesMacOS = targetPlatform === 'darwin' || (targetPlatform === undefined && hostPlatform === 'darwin')
   const packagesWindows = resolvedPlatform === 'win32'
-  const policy = packagesMacOS && unsigned ? undefined : resolveDesktopPolicyEnvironment(env)
+  if (preview && !packagesWindows) throw new Error('desktop package: unsigned preview requires Windows x64')
+  const policy = (packagesMacOS && unsigned) || preview ? undefined : resolveDesktopPolicyEnvironment(env)
   if (resolvedPlatform === 'win32') installWindowsDirectoryInstaller()
   const macOSSigning = packagesMacOS && !unsigned ? resolveMacOSSigningEnvironment(env) : undefined
   if (packagesMacOS && !unsigned) resolveMacOSNotarizationEnvironment(env)
@@ -94,7 +102,10 @@ export function createElectronBuilderConfig(
   // the artifact names, the update feed, and the installed app.getVersion() the updater compares against.
   const productVersion = JSON.parse(readFileSync(fileURLToPath(new URL('../package.json', import.meta.url)), 'utf8')).version
   const buildVersion = resolveDesktopBuildVersion(env, productVersion)
-  const update = unsigned ? undefined : resolveDesktopAutoUpdatePublisher(env, resolvedPlatform, resolvedArch, buildVersion)
+  const update = unsigned && !preview ? undefined : resolveDesktopAutoUpdatePublisher(env, resolvedPlatform, resolvedArch, buildVersion)
+  if (preview && update?.provider !== 'github') {
+    throw new Error('desktop package: unsigned preview requires the GitHub update provider')
+  }
   const packaged = resolveDesktopBuildCommit(env)
   return {
     appId,
@@ -223,6 +234,7 @@ export function createElectronBuilderConfig(
     win: {
       icon: fileURLToPath(new URL('../resources/icon-windows.png', import.meta.url)),
       forceCodeSigning: !unsigned,
+      verifyUpdateCodeSignature: !unsigned,
       signtoolOptions: {
         sign: windowsSigner,
         publisherName: windowsSigner === undefined ? undefined : resolveWindowsUpdatePublisher(env.SQUID_DESKTOP_WINDOWS_CER_FILE),

@@ -36,6 +36,7 @@
     "package:win:x64": "tsx scripts/package-target.ts win-x64",
     "package:win:x64:github": "tsx scripts/package-target.ts win-x64 --github-updates",
     "package:win:x64:unsigned": "tsx scripts/package-target.ts win-x64 --unsigned",
+    "package:win:x64:preview": "tsx scripts/package-target.ts win-x64 --github-updates --unsigned",
     "package:win:x64:dir": "tsx scripts/package-target.ts win-x64 --dir",
     "upload:mac:arm64": "tsx scripts/upload-target.ts mac-arm64",
     "upload:mac:x64": "tsx scripts/upload-target.ts mac-x64",
@@ -43,7 +44,8 @@
     "upload:latest:mac:arm64": "tsx scripts/upload-target.ts mac-arm64 --latest",
     "upload:latest:mac:x64": "tsx scripts/upload-target.ts mac-x64 --latest",
     "upload:latest:win:x64": "tsx scripts/upload-target.ts win-x64 --latest",
-    "publish:github": "tsx scripts/desktop-github-release.ts"
+    "publish:github": "tsx scripts/desktop-github-release.ts",
+    "publish:github:preview": "tsx scripts/desktop-github-release.ts --preview"
   },
   "dependencies": {
     "electron-updater": "^6.8.9",

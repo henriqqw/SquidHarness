@@ -6,12 +6,13 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('electron', () => ({ app: { isPackaged: false, getVersion: () => '1.2.3' } }))
 
-function fixture(currentVersion: string, latestVersion: string, allowPrerelease: boolean) {
+function fixture(currentVersion: string, latestVersion: string, allowPrerelease: boolean, unsigned = false) {
   const requests: string[] = []
   const channel = allowPrerelease ? 'alpha' : 'latest'
   const tag = `v${latestVersion}`
-  const manifest = dump({ version: latestVersion, path: `squidharness-${latestVersion}-win-x64.exe`, files: [{
-    url: `squidharness-${latestVersion}-win-x64.exe`, size: 12, sha512: 'AA==',
+  const installerName = `squidharness-${latestVersion}-win-x64${unsigned ? '-unsigned' : ''}.exe`
+  const manifest = dump({ version: latestVersion, path: installerName, files: [{
+    url: installerName, size: 12, sha512: 'AA==',
   }] })
   const atom = `<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>SQUID ${latestVersion}</title><link href="https://github.com/owner/project/releases/tag/${tag}"/></entry></feed>`
   const executor = new ElectronHttpExecutor()
@@ -34,7 +35,7 @@ function fixture(currentVersion: string, latestVersion: string, allowPrerelease:
     platform: 'win32',
     executor,
   })
-  return { provider, requests, tag }
+  return { provider, requests, tag, installerName }
 }
 
 describe('electron-updater GitHub release discovery', () => {
@@ -54,5 +55,15 @@ describe('electron-updater GitHub release discovery', () => {
     expect(update).toMatchObject({ version: '1.2.4', tag: f.tag })
     expect(f.requests).toEqual(['/owner/project/releases.atom', '/owner/project/releases/latest',
       '/owner/project/releases/download/v1.2.4/latest.yml'])
+  })
+
+  it('finds the prerelease channel and unsigned installer for a preview installation', async () => {
+    const f = fixture('1.2.3-alpha.2.20261220.1', '1.2.3-alpha.2.20261221.1', true, true)
+    const update = await f.provider.getLatestVersion()
+    expect(update).toMatchObject({ version: '1.2.3-alpha.2.20261221.1', tag: f.tag })
+    expect(f.provider.resolveFiles(update).map(file => file.url.pathname)).toEqual([
+      `/owner/project/releases/download/v1.2.3-alpha.2.20261221.1/${f.installerName}`,
+    ])
+    expect(f.installerName).toMatch(/-unsigned\.exe$/u)
   })
 })

@@ -62,6 +62,9 @@
 /squid-desktop/package/github-releases-for-windows:
   en: 0f14156460f3deca
   zh: 4e50aa7beb50665c
+/squid-desktop/package/unsigned-windows-preview-installers:
+  en: e862afc958eb9146
+  zh: 91deb85fe5b7e547
 /squid-desktop/package/unsigned-windows-test-installer:
   en: 93973af286752889
   zh: 005c9a1170fd0fc2

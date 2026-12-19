@@ -1,4 +1,4 @@
-/** Validate and create a reviewable GitHub Release from one signed Windows package. */
+/** Validate and create a reviewable GitHub Release from one verified Windows package. */
 
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -17,6 +17,7 @@ export interface DesktopGithubReleasePlan {
   readonly repository: string
   readonly commit: string
   readonly prerelease: boolean
+  readonly preview: boolean
   readonly assets: readonly string[]
 }
 
@@ -28,6 +29,7 @@ export interface DesktopGithubReleaseOptions {
   readonly artifactsRoot?: string
   readonly recordPath?: string
   readonly environment?: NodeJS.ProcessEnv
+  readonly preview?: boolean
   readonly run?: DesktopGithubReleaseCommand
 }
 
@@ -58,10 +60,10 @@ function repositoryName(value: unknown): string {
   return repository
 }
 
-function updateFileInfo(value: unknown, version: string): UpdateFileInfo {
+function updateFileInfo(value: unknown, version: string, preview: boolean): UpdateFileInfo {
   const file = object(value, 'update manifest file')
   const filename = stringField(file.url ?? file.path, 'update manifest file URL')
-  const expected = `squidharness-${version}-win-x64.exe`
+  const expected = `squidharness-${version}-win-x64${preview ? '-unsigned' : ''}.exe`
   if (filename !== basename(filename) || filename !== expected) {
     throw new Error(`desktop GitHub release: update manifest must reference ${expected}`)
   }
@@ -104,18 +106,26 @@ async function requireRegularFile(artifactsRoot: string, filename: string): Prom
  * @returns A release plan safe to pass to the GitHub CLI.
  */
 export async function planDesktopGithubRelease(options: DesktopGithubReleaseOptions = {}): Promise<DesktopGithubReleasePlan> {
-  const artifactsRoot = options.artifactsRoot ?? desktopTargetBuildPaths('win-x64').artifacts
+  const preview = options.preview === true
+  const artifactsRoot = options.artifactsRoot
+    ?? desktopTargetBuildPaths('win-x64')[preview ? 'unsignedArtifacts' : 'artifacts']
   const recordPath = options.recordPath ?? join(artifactsRoot, desktopBuildRecordFilename('win-x64'))
   let recordValue: unknown
   try { recordValue = JSON.parse(await readFile(recordPath, 'utf8')) }
-  catch { throw new Error('desktop GitHub release: no readable signed Windows completion record was found') }
+  catch { throw new Error('desktop GitHub release: no readable Windows completion record was found') }
   const record = object(recordValue, 'Windows completion record')
+  if (record.unsigned !== undefined && typeof record.unsigned !== 'boolean') {
+    throw new Error('desktop GitHub release: completion record unsigned flag must be boolean')
+  }
+  if ((record.unsigned === true) !== preview) {
+    throw new Error('desktop GitHub release: completion record unsigned flag must match the selected release command')
+  }
   const version = stringField(record.version, 'version')
   if (record.schemaVersion !== 1 || record.target !== 'win-x64' || valid(version) !== version) {
     throw new Error('desktop GitHub release: completion record must identify one valid win-x64 version')
   }
   if (record.environment !== 'production' || record.updateProvider !== 'github') {
-    throw new Error('desktop GitHub release: package must use the production policy and GitHub updater')
+    throw new Error('desktop GitHub release: package must use production settings and the GitHub updater')
   }
   if (record.dirty !== false) throw new Error('desktop GitHub release: package must come from a clean checkout')
   const commit = stringField(record.commit, 'commit')
@@ -138,7 +148,7 @@ export async function planDesktopGithubRelease(options: DesktopGithubReleaseOpti
   if (!Array.isArray(manifest.files) || manifest.files.length !== 1) {
     throw new Error(`desktop GitHub release: ${manifestName} must contain exactly one installer`)
   }
-  const installerInfo = updateFileInfo(manifest.files[0], version)
+  const installerInfo = updateFileInfo(manifest.files[0], version, preview)
   if (manifest.path !== undefined && manifest.path !== installerInfo.filename) {
     throw new Error(`desktop GitHub release: ${manifestName}.path does not match its installer`)
   }
@@ -150,6 +160,7 @@ export async function planDesktopGithubRelease(options: DesktopGithubReleaseOpti
     repository,
     commit,
     prerelease: prerelease(version) !== null,
+    preview,
     assets: [manifestPath, installer, blockmap],
   }
 }
@@ -165,16 +176,22 @@ function githubCommand(command: string, args: readonly string[]): void {
  */
 export async function publishDesktopGithubRelease(options: DesktopGithubReleaseOptions = {}): Promise<DesktopGithubReleasePlan> {
   const plan = await planDesktopGithubRelease(options)
+  const title = plan.preview ? `SQUID ${plan.version} (unsigned preview)` : `SQUID ${plan.version}`
+  const notes = plan.preview
+    ? ['--notes', 'Unsigned preview build. Windows may warn that the publisher is unknown. '
+      + 'Updates are verified against the GitHub release manifest SHA-512, not Authenticode.']
+    : []
   const args = ['release', 'create', plan.tag, ...plan.assets, '--repo', plan.repository, '--target', plan.commit,
-    '--title', `SQUID ${plan.version}`, '--generate-notes', '--draft', ...(plan.prerelease ? ['--prerelease'] : [])]
+    '--title', title, ...notes, '--generate-notes', '--draft', ...(plan.prerelease ? ['--prerelease'] : [])]
   try { (options.run ?? githubCommand)('gh', args) }
   catch { throw new Error('desktop GitHub release: GitHub CLI failed; inspect the repository for a draft before retrying') }
   return plan
 }
 
 if (process.argv[1] !== undefined && import.meta.filename === resolve(process.argv[1])) {
-  publishDesktopGithubRelease({ environment: process.env })
-    .then(plan => process.stdout.write(`desktop GitHub release: draft ${plan.tag} created with ${plan.assets.length} verified assets\n`))
+  const preview = process.argv.slice(2).includes('--preview')
+  publishDesktopGithubRelease({ environment: process.env, preview })
+    .then(plan => process.stdout.write(`desktop GitHub release: draft ${plan.tag}${plan.preview ? ' (unsigned preview)' : ''} created with ${plan.assets.length} verified assets\n`))
     .catch((error) => {
       const message = error instanceof Error && error.message.startsWith('desktop GitHub release:')
         ? error.message

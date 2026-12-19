@@ -9,17 +9,29 @@ import { publishDesktopGithubRelease } from '../scripts/desktop-github-release.t
 const VERSION = '1.2.3-alpha.4'
 const COMMIT = 'a'.repeat(40)
 const REPOSITORY = 'owner/project'
+const UNSIGNED_NOTES = 'Unsigned preview build. Windows may warn that the publisher is unknown. '
+  + 'Updates are verified against the GitHub release manifest SHA-512, not Authenticode.'
 const directories: string[] = []
 afterEach(async () => { await Promise.all(directories.splice(0).map(path => rm(path, { recursive: true, force: true }))) })
 
-async function fixture(): Promise<{ artifactsRoot: string; installer: string; blockmap: string; manifest: string; record: string }> {
+interface ReleaseFixture {
+  readonly artifactsRoot: string
+  readonly installer: string
+  readonly blockmap: string
+  readonly manifest: string
+  readonly record: string
+  readonly bytes: Buffer
+  readonly installerName: string
+}
+
+async function fixture(preview = false): Promise<ReleaseFixture> {
   const root = await mkdtemp(join(tmpdir(), 'desktop-github-release-'))
   directories.push(root)
-  const artifactsRoot = join(root, 'artifacts')
+  const artifactsRoot = join(root, preview ? 'unsigned-artifacts' : 'artifacts')
   await mkdir(artifactsRoot)
-  const installerName = `squidharness-${VERSION}-win-x64.exe`
+  const installerName = `squidharness-${VERSION}-win-x64${preview ? '-unsigned' : ''}.exe`
   const installer = join(artifactsRoot, installerName)
-  const bytes = Buffer.from('signed installer fixture')
+  const bytes = Buffer.from(preview ? 'unsigned installer fixture' : 'signed installer fixture')
   await writeFile(installer, bytes)
   const blockmap = join(artifactsRoot, `${installerName}.blockmap`)
   await writeFile(blockmap, 'installer block map')
@@ -29,8 +41,8 @@ async function fixture(): Promise<{ artifactsRoot: string; installer: string; bl
   const record = join(artifactsRoot, 'win-x64-release.json')
   await writeFile(record, JSON.stringify({ schemaVersion: 1, target: 'win-x64', version: VERSION,
     environment: 'production', updateProvider: 'github', githubRepository: REPOSITORY,
-    commit: COMMIT, dirty: false }))
-  return { artifactsRoot, installer, blockmap, manifest, record }
+    commit: COMMIT, dirty: false, ...(preview ? { unsigned: true } : {}) }))
+  return { artifactsRoot, installer, blockmap, manifest, record, bytes, installerName }
 }
 
 describe('GitHub Desktop release publication', () => {
@@ -39,12 +51,25 @@ describe('GitHub Desktop release publication', () => {
     const run = vi.fn((_command: string, _args: readonly string[]) => undefined)
     const result = await publishDesktopGithubRelease({ artifactsRoot: files.artifactsRoot, run })
     expect(result).toMatchObject({ tag: `v${VERSION}`, repository: REPOSITORY, commit: COMMIT,
-      version: VERSION, prerelease: true })
+      version: VERSION, prerelease: true, preview: false })
     expect(result.assets).toEqual([files.manifest, files.installer, files.blockmap])
     expect(run).toHaveBeenCalledOnce()
     expect(run).toHaveBeenCalledWith('gh', ['release', 'create', `v${VERSION}`, files.manifest, files.installer, files.blockmap,
       '--repo', REPOSITORY, '--target', COMMIT, '--title', `SQUID ${VERSION}`,
       '--generate-notes', '--draft', '--prerelease'])
+  })
+
+  it('creates an unsigned preview draft that discloses the missing Authenticode signature', async () => {
+    const files = await fixture(true)
+    const run = vi.fn((_command: string, _args: readonly string[]) => undefined)
+    const result = await publishDesktopGithubRelease({ artifactsRoot: files.artifactsRoot, preview: true, run })
+    expect(result).toMatchObject({ tag: `v${VERSION}`, repository: REPOSITORY, commit: COMMIT,
+      version: VERSION, prerelease: true, preview: true })
+    expect(result.assets).toEqual([files.manifest, files.installer, files.blockmap])
+    expect(run).toHaveBeenCalledOnce()
+    expect(run).toHaveBeenCalledWith('gh', ['release', 'create', `v${VERSION}`, files.manifest, files.installer, files.blockmap,
+      '--repo', REPOSITORY, '--target', COMMIT, '--title', `SQUID ${VERSION} (unsigned preview)`,
+      '--notes', UNSIGNED_NOTES, '--generate-notes', '--draft', '--prerelease'])
   })
 
   it('creates a stable draft with the latest manifest and without prerelease flags', async () => {
@@ -62,7 +87,7 @@ describe('GitHub Desktop release publication', () => {
       environment: 'production', updateProvider: 'github', githubRepository: REPOSITORY, commit: COMMIT, dirty: false }))
     const run = vi.fn((_command: string, _args: readonly string[]) => undefined)
     const result = await publishDesktopGithubRelease({ artifactsRoot: files.artifactsRoot, run })
-    expect(result).toMatchObject({ tag: 'v1.2.3', version: '1.2.3', prerelease: false })
+    expect(result).toMatchObject({ tag: 'v1.2.3', version: '1.2.3', prerelease: false, preview: false })
     expect(result.assets).toEqual([manifest, installer, blockmap])
     expect((run.mock.calls[0]?.[1] as readonly string[])).not.toContain('--prerelease')
   })
@@ -101,6 +126,42 @@ describe('GitHub Desktop release publication', () => {
       files: [{ url: `squidharness-${VERSION}-win-x64.exe`, size: 24, sha512: 'bad' }] }))
     const run = vi.fn((_command: string, _args: readonly string[]) => undefined)
     await expect(publishDesktopGithubRelease({ artifactsRoot: files.artifactsRoot, run })).rejects.toThrow()
+    expect(run).not.toHaveBeenCalled()
+  })
+
+  it('requires signed and preview planners to match their completion records', async () => {
+    const signed = await fixture()
+    await expect(publishDesktopGithubRelease({ artifactsRoot: signed.artifactsRoot, preview: true,
+      run: vi.fn() })).rejects.toThrow(/unsigned/u)
+    const preview = await fixture(true)
+    await expect(publishDesktopGithubRelease({ artifactsRoot: preview.artifactsRoot,
+      run: vi.fn() })).rejects.toThrow(/unsigned/u)
+  })
+
+  it.each([
+    'dirty package', 'test environment', 'generic feed', 'missing unsigned marker',
+    'missing installer', 'wrong artifact name', 'wrong checksum',
+  ] as const)('refuses preview %s before invoking GitHub', async (failure) => {
+    const files = await fixture(true)
+    const record = JSON.parse(await readFile(files.record, 'utf8')) as Record<string, unknown>
+    if (failure === 'dirty package') await writeFile(files.record, JSON.stringify({ ...record, dirty: true }))
+    if (failure === 'test environment') await writeFile(files.record, JSON.stringify({ ...record, environment: 'test' }))
+    if (failure === 'generic feed') await writeFile(files.record, JSON.stringify({ ...record, updateProvider: 'generic' }))
+    if (failure === 'missing unsigned marker') {
+      await writeFile(files.record, JSON.stringify({ ...record, unsigned: undefined }))
+    }
+    if (failure === 'missing installer') await rm(files.installer)
+    if (failure === 'wrong artifact name') {
+      const name = `squidharness-${VERSION}-win-x64.exe`
+      await writeFile(files.manifest, dump({ version: VERSION, path: name,
+        files: [{ url: name, size: files.bytes.length, sha512: createHash('sha512').update(files.bytes).digest('base64') }] }))
+    }
+    if (failure === 'wrong checksum') {
+      await writeFile(files.manifest, dump({ version: VERSION, path: files.installerName,
+        files: [{ url: files.installerName, size: files.bytes.length, sha512: 'bad' }] }))
+    }
+    const run = vi.fn((_command: string, _args: readonly string[]) => undefined)
+    await expect(publishDesktopGithubRelease({ artifactsRoot: files.artifactsRoot, preview: true, run })).rejects.toThrow()
     expect(run).not.toHaveBeenCalled()
   })
 })

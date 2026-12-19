@@ -102,6 +102,27 @@ it.each(['--unsigned', '--prepare-only'])('keeps %s hardware-free and creates no
   expect(stages.includes('exec tsx scripts/smoke-packaged-runtime.ts --unsigned')).toBe(mode === '--unsigned')
 })
 
+it('writes an unsigned preview record and runs the preview smoke after building the installer', async () => {
+  const { run, stages } = supervisor()
+  await packageTarget(parseDesktopPackageInvocation(['win-x64', '--github-updates', '--unsigned'], 'win32', 'x64'), {
+    SQUID_DESKTOP_APP_ID: 'com.example.test',
+    SQUID_DESKTOP_AUTO_UPDATE_ENV: 'production',
+    SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+    SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project',
+    SQUID_DESKTOP_BUILD_COMMIT: 'a'.repeat(40),
+  }, run)
+  expect(stages[0]).toBe('run build:official')
+  expect(stages).not.toContain('preflight:windows-signing')
+  expect(stages).not.toContain('run sign:primary-runtime')
+  expect(withWindowsSigningStage).not.toHaveBeenCalled()
+  expect(stages.at(-1)).toBe('exec tsx scripts/smoke-packaged-runtime.ts --unsigned --preview')
+  expect(writeFileSync).toHaveBeenCalledOnce()
+  expect(vi.mocked(writeFileSync).mock.calls[0]![0] as string).toMatch(/unsigned-artifacts.*win-x64-release\.json(?:\.tmp)?$/u)
+  const record = JSON.parse(vi.mocked(writeFileSync).mock.calls[0]![1] as string) as Record<string, unknown>
+  expect(record).toMatchObject({ schemaVersion: 1, target: 'win-x64', environment: 'production',
+    updateProvider: 'github', githubRepository: 'owner/project', unsigned: true })
+})
+
 it('checks the assembled macOS runtime before notarizing and recording the release', async () => {
   const { run, stages } = supervisor()
   vi.mocked(packageMacOSArtifacts).mockImplementationOnce(async () => {

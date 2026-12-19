@@ -38,6 +38,7 @@ export interface DesktopElectronBuilderConfig {
   }
   readonly win: {
     readonly forceCodeSigning: boolean
+    readonly verifyUpdateCodeSignature: boolean
     readonly target: readonly ['nsis']
     readonly signtoolOptions: {
       readonly publisherName: string | undefined

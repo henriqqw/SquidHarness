@@ -45,12 +45,14 @@ describe('desktop package target', () => {
       .toThrow(/at most one target/u)
   })
 
-  it('selects GitHub update configuration only for signed Windows packages', () => {
+  it('selects GitHub update configuration only for signed Windows packages or explicit unsigned previews', () => {
     expect(parseDesktopPackageInvocation(['win-x64', '--github-updates'], 'win32', 'x64').githubUpdates).toBe(true)
     expect(() => parseDesktopPackageInvocation(['mac-arm64', '--github-updates'], 'darwin', 'arm64'))
       .toThrow(/Windows x64/u)
-    expect(() => parseDesktopPackageInvocation(['win-x64', '--github-updates', '--unsigned'], 'win32', 'x64'))
-      .toThrow(/signed Windows/u)
+    expect(parseDesktopPackageInvocation(['win-x64', '--github-updates', '--unsigned'], 'win32', 'x64'))
+      .toMatchObject({ unsigned: true, githubUpdates: true, target: { name: 'win-x64' } })
+    expect(() => parseDesktopPackageInvocation(['mac-arm64', '--github-updates', '--unsigned'], 'darwin', 'arm64'))
+      .toThrow(/Windows x64/u)
   })
 
   it('parses a build version, including the separator a pnpm run script forwards', () => {
@@ -127,6 +129,24 @@ describe('desktop package target', () => {
     expect(desktopElectronBuilderEnvironment({
       SQUID_DESKTOP_TARGET_PLATFORM: 'darwin', ELECTRON_BUILDER_7Z_FILTER: 'ARM',
     }, unsigned).ELECTRON_BUILDER_7Z_FILTER).toBe('ARM')
+  })
+
+  it('keeps an unsigned preview marker while removing certificate inputs', () => {
+    const environment = {
+      SQUID_DESKTOP_APP_ID: 'com.example.desktop',
+      SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project',
+      SQUID_DESKTOP_UNSIGNED_PREVIEW: '1',
+      CSC_LINK: 'private.pfx',
+    }
+    expect(desktopElectronBuilderEnvironment(environment, true)).toEqual({
+      SQUID_DESKTOP_APP_ID: 'com.example.desktop',
+      SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project',
+      SQUID_DESKTOP_UNSIGNED_PREVIEW: '1',
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false',
+      SQUID_DESKTOP_UNSIGNED: '1',
+    })
   })
 
   it('keeps Windows signing fields out of build and runtime preparation subprocesses', () => {

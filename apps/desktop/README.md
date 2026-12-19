@@ -370,6 +370,18 @@ With GitHub CLI authenticated for the selected public repository with release wr
 
 Review and publish the draft in GitHub; published releases become visible to the app's existing scheduled checks. Users still approve downloads and installation through the Desktop update UI. Stable installations check stable releases; prerelease installations check their SemVer channel. Previously installed apps keep using the feed embedded in their installer, and this flow does not migrate them. Existing generic COS packaging and `upload:*` commands remain separate.
 
+### Unsigned Windows preview installers
+
+Set `SQUID_DESKTOP_APP_ID`, `SQUID_DESKTOP_AUTO_UPDATE_ENV=production`, `SQUID_DESKTOP_UPDATE_PROVIDER=github`, and `SQUID_DESKTOP_GITHUB_REPOSITORY=owner/repository` in `.env.windows`; the unsigned preview does not require a mandatory-update policy origin or Windows signing credentials. Build the preview with:
+
+```sh
+pnpm run package:desktop:win:x64:preview
+```
+
+The command writes `squidharness-<version>-win-x64-unsigned.exe` under `.desktop-build/targets/win-x64/unsigned-artifacts/`, embeds `resources/app-update.yml` with GitHub as the update source and no `publisherName`, and records a preview completion after package smoke checks pass. The smoke check rejects an update source other than GitHub or an update configuration with a signing publisher name. The installer is not Authenticode-signed, so Windows may warn that the publisher is unknown; updates verify the installer against the GitHub release manifest's SHA-512 and do not verify an Authenticode publisher. The signed GitHub flow remains `package:desktop:win:x64:github`; ordinary unsigned packaging remains `package:desktop:win:x64:unsigned`.
+
+With GitHub CLI authenticated for the selected public repository with release write access, run `pnpm --dir apps/desktop run publish:github:preview`. After validating the clean production preview record and matching installer SHA-512, it creates a draft `v<version>` release at the packaged commit with the unsigned installer, channel manifest, and blockmap, titled and noted as an unsigned preview. Review the draft and publish it in GitHub to make it visible to scheduled update checks; users still approve downloads and installation through the Desktop update UI. Previously installed apps retain the feed embedded in their installer.
+
 ### Unsigned Windows test installer
 
 On Windows x64, use the complete unsigned packaging command for local installation testing:

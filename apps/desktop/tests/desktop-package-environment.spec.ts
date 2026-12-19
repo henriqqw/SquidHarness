@@ -145,6 +145,8 @@ describe('Desktop local packaging configuration', () => {
       await writeFile(join(directory, '.env.windows'), 'APPLE_APP_SPECIFIC_PASSWORD=secret-sentinel\n')
       expect(() => loadDesktopPackageEnvironment('win32', {}, directory)).toThrow(/unsupported setting APPLE_APP_SPECIFIC_PASSWORD/u)
       expect(() => loadDesktopPackageEnvironment('win32', {}, directory)).not.toThrow(/secret-sentinel/u)
+      await writeFile(join(directory, '.env.windows'), 'SQUID_DESKTOP_UNSIGNED_PREVIEW=1\n')
+      expect(() => loadDesktopPackageEnvironment('win32', {}, directory)).toThrow(/unsupported setting SQUID_DESKTOP_UNSIGNED_PREVIEW/u)
     })
   })
 
@@ -167,6 +169,31 @@ describe('Desktop local packaging configuration', () => {
     expect(() => {
       validateDesktopPackageEnvironment({ ...POLICY, SQUID_DESKTOP_APP_ID: RELEASE.SQUID_DESKTOP_APP_ID }, WINDOWS, { prepareOnly: true })
     }).not.toThrow()
+  })
+
+  it('allows unsigned Windows previews without a policy origin or signing credentials', () => {
+    const preview = {
+      SQUID_DESKTOP_APP_ID: RELEASE.SQUID_DESKTOP_APP_ID,
+      SQUID_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project',
+    }
+    expect(() => {
+      validateDesktopPackageEnvironment(preview, WINDOWS, { unsigned: true, githubUpdates: true })
+    }).not.toThrow()
+    expect(() => {
+      validateDesktopPackageEnvironment({ ...preview, SQUID_DESKTOP_AUTO_UPDATE_ENV: 'test' }, WINDOWS, { unsigned: true, githubUpdates: true })
+    }).toThrow(/production/u)
+    expect(() => {
+      validateDesktopPackageEnvironment({ ...preview, SQUID_DESKTOP_UPDATE_PROVIDER: 'generic' }, WINDOWS, { unsigned: true, githubUpdates: true })
+    }).toThrow(/GitHub/u)
+    expect(() => {
+      validateDesktopPackageEnvironment({ ...preview, SQUID_DESKTOP_GITHUB_REPOSITORY: undefined }, WINDOWS,
+        { unsigned: true, githubUpdates: true })
+    }).toThrow(/repository/u)
+    expect(() => {
+      validateDesktopPackageEnvironment(preview, WINDOWS, { unsigned: true })
+    }).toThrow(/SQUID_DESKTOP_MANDATORY_UPDATE_PROD_ORIGIN/u)
   })
 
   it('accepts unsigned macOS configuration without Apple or update policy settings while keeping release validation', () => {

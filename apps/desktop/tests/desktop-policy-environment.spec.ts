@@ -58,3 +58,14 @@ it.each([{ unsigned: true }, { prepareOnly: true }, {}])('requires policy outsid
       .toThrow('SQUID_DESKTOP_MANDATORY_UPDATE_TEST_ORIGIN')
   }
 })
+
+it('allows an unsigned Windows preview to omit the policy origin', () => {
+  expect(() => {
+    validateDesktopPackageEnvironment({
+      SQUID_DESKTOP_APP_ID: 'com.example.test',
+      SQUID_DESKTOP_AUTO_UPDATE_ENV: 'production',
+      SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project',
+    }, { platform: 'win32', arch: 'x64' }, { unsigned: true, githubUpdates: true })
+  }).not.toThrow()
+})

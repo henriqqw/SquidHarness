@@ -372,6 +372,18 @@ pnpm run package:desktop:win:x64:github
 
 在 GitHub 中检查并发布草稿；发布后，应用现有的定时检查即可发现该 release。用户仍通过 Desktop 更新界面批准下载和安装。稳定版安装仅检查稳定 release；预发布版本按其 SemVer 渠道检查。已安装的旧版本继续使用安装程序中嵌入的更新源，此流程不会迁移旧版本。现有通用 COS 打包和 `upload:*` 命令仍独立运行。
 
+### 未签名 Windows 预览安装包
+
+在 `.env.windows` 中设置 `SQUID_DESKTOP_APP_ID`、`SQUID_DESKTOP_AUTO_UPDATE_ENV=production`、`SQUID_DESKTOP_UPDATE_PROVIDER=github` 和 `SQUID_DESKTOP_GITHUB_REPOSITORY=owner/repository`；未签名预览不需要强制更新策略 origin 或 Windows 签名凭据。使用以下命令构建预览：
+
+```sh
+pnpm run package:desktop:win:x64:preview
+```
+
+该命令在 `.desktop-build/targets/win-x64/unsigned-artifacts/` 下写入 `squidharness-<version>-win-x64-unsigned.exe`，在 `resources/app-update.yml` 中写入 GitHub 更新源且不包含 `publisherName`，并在安装包 smoke 检查通过后记录预览完成状态。smoke 检查会拒绝非 GitHub 更新源或包含签名发布者名称的更新配置。安装包没有 Authenticode 签名，因此 Windows 可能提示发布者未知；更新时按 GitHub release manifest 的 SHA-512 校验安装包，不校验 Authenticode 发布者。已签名的 GitHub 流程仍为 `package:desktop:win:x64:github`；普通未签名打包仍为 `package:desktop:win:x64:unsigned`。
+
+在 GitHub CLI 已通过所选公开仓库的 release 写入权限完成认证后，运行 `pnpm --dir apps/desktop run publish:github:preview`。命令在校验干净的 production 预览完成记录和匹配的安装包 SHA-512 后，会在打包时对应的 commit 上创建 `v<version>` release 草稿，附上未签名安装包、渠道 manifest 与 blockmap，并在标题和说明中标明未签名预览。在 GitHub 中检查并发布草稿，使其对定时更新检查可见；用户仍通过 Desktop 更新界面批准下载和安装。已安装的旧版本继续使用安装程序中嵌入的更新源。
+
 ### 未签名 Windows 测试安装包
 
 在 Windows x64 上，使用完整的未签名打包命令进行本地安装测试：
