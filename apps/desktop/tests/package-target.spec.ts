@@ -4,6 +4,7 @@ import {
   desktopElectronBuilderEnvironment,
   parseDesktopPackageInvocation,
   resolveDesktopPackageTarget,
+  withoutDesktopGithubReleaseCredentials,
   withoutDesktopUploadCredentials,
   withoutWindowsSigningEnvironment,
 } from '../scripts/package-target.ts'
@@ -42,6 +43,14 @@ describe('desktop package target', () => {
     expect(parseDesktopPackageInvocation(['win-x64', '--check', '--unsigned'], 'win32', 'x64')).toMatchObject({ check: true, unsigned: true })
     expect(() => parseDesktopPackageInvocation(['mac-arm64', 'mac-x64'], 'darwin', 'arm64'))
       .toThrow(/at most one target/u)
+  })
+
+  it('selects GitHub update configuration only for signed Windows packages', () => {
+    expect(parseDesktopPackageInvocation(['win-x64', '--github-updates'], 'win32', 'x64').githubUpdates).toBe(true)
+    expect(() => parseDesktopPackageInvocation(['mac-arm64', '--github-updates'], 'darwin', 'arm64'))
+      .toThrow(/Windows x64/u)
+    expect(() => parseDesktopPackageInvocation(['win-x64', '--github-updates', '--unsigned'], 'win32', 'x64'))
+      .toThrow(/signed Windows/u)
   })
 
   it('parses a build version, including the separator a pnpm run script forwards', () => {
@@ -146,5 +155,12 @@ describe('desktop package target', () => {
       DOWNLOAD_PROD_COS_BUCKET: 'production-download-bucket',
       SQUID_DESKTOP_AUTO_UPDATE_ENV: 'production',
     })
+  })
+
+  it('keeps GitHub release tokens out of packaging subprocesses', () => {
+    expect(withoutDesktopGithubReleaseCredentials({
+      GH_TOKEN: 'fixture-token', GITHUB_TOKEN: 'fixture-token', GITHUB_RELEASE_TOKEN: 'fixture-token',
+      GITHUB_REPOSITORY: 'owner/project', PATH: 'build-tools',
+    })).toEqual({ GITHUB_REPOSITORY: 'owner/project', PATH: 'build-tools' })
   })
 })

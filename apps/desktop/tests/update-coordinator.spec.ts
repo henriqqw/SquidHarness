@@ -5,6 +5,7 @@ import { DESKTOP_HOST_PROTOCOL_VERSION } from '../src/host-protocol.ts'
 import { parseDesktopRelease } from '../src/release.ts'
 import type { DesktopUpdateState } from '../src/ipc.ts'
 import { DesktopUpdatePreparationError } from '../src/update-error.ts'
+import type { DesktopUpdateProvider } from '../src/update-source.ts'
 import { zh } from '../src/locale.ts'
 
 vi.mock('electron', () => ({ app: { isPackaged: false } }))
@@ -47,7 +48,7 @@ describe('desktop release metadata', () => {
 const coordinators: InstanceType<typeof DesktopUpdateCoordinator>[] = []
 afterEach(() => { for (const item of coordinators.splice(0)) item.dispose() })
 
-function fixture() {
+function fixture(currentVersion = '1.1.0-alpha.1', updateProvider?: DesktopUpdateProvider) {
   const events = new EventEmitter()
   const checkForUpdates = vi.fn(async () => ({
     isUpdateAvailable: true,
@@ -66,7 +67,7 @@ function fixture() {
   const updater = Object.assign(events, { checkForUpdates, downloadUpdate, quitAndInstall }) as unknown as AppUpdater
   const coordinator = new DesktopUpdateCoordinator(
     (state) => { states.push(state); return state },
-    beforeRestart, updater, () => true, () => '1.1.0-alpha.1', downloadResult,
+    beforeRestart, updater, () => true, () => currentVersion, downloadResult, updateProvider,
   )
   coordinators.push(coordinator)
   return { coordinator, updater, events, states, checkForUpdates, downloadUpdate, quitAndInstall, beforeRestart, downloadResult }
@@ -145,9 +146,22 @@ describe('desktop update coordinator', () => {
       'available', 'downloading', 'downloading', 'verifying', 'ready', 'installing',
     ])
     expect(f.updater).toMatchObject({
-      autoDownload: false, autoInstallOnAppQuit: false, channel: 'nightly',
+      autoDownload: false, autoInstallOnAppQuit: false,
       allowPrerelease: true, allowDowngrade: false,
     })
+    expect(f.updater.channel).toBeUndefined()
+  })
+
+  it('uses stable GitHub releases for stable installs', () => {
+    const f = fixture('1.1.0', 'github')
+    expect(f.updater).toMatchObject({ autoDownload: false, autoInstallOnAppQuit: false,
+      allowPrerelease: false, allowDowngrade: false })
+    expect(f.updater.channel).toBeUndefined()
+  })
+
+  it('preserves prerelease updates on the existing generic Nightly feed for stable installs', () => {
+    const f = fixture('1.1.0', 'generic')
+    expect(f.updater).toMatchObject({ allowPrerelease: true, allowDowngrade: false })
   })
 
   it('joins checks and downloads without retargeting a prepared release', async () => {

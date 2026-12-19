@@ -4,6 +4,7 @@ import {
   desktopUpdateMetadataFilename,
   resolveDesktopAutoUpdateConfig,
   resolveDesktopAutoUpdateEnvironment,
+  resolveDesktopAutoUpdatePublisher,
   resolveDesktopAutoUpdateTarget,
   resolveDesktopUploadConfig,
 } from '../scripts/desktop-auto-update-environment.mjs'
@@ -117,5 +118,30 @@ describe('desktop auto-update environment', () => {
     expect(desktopUpdateMetadataFilename('1.2.3-beta.2', 'win32')).toBe('nightly.yml')
     expect(() => desktopUpdateMetadataFilename('not-semver', 'darwin')).toThrow(/invalid Desktop version/u)
     expect(() => desktopUpdateMetadataFilename('1.2.3', 'linux')).toThrow(/unsupported metadata platform/u)
+  })
+
+  it('resolves the GitHub updater and channel from the selected repository and version', () => {
+    expect(resolveDesktopAutoUpdatePublisher({ SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner-name/project.name' }, 'win32', 'x64', '1.2.3-alpha.4'))
+      .toEqual({ provider: 'github', owner: 'owner-name', repo: 'project.name', channel: 'alpha' })
+    expect(resolveDesktopAutoUpdatePublisher({ SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      GITHUB_REPOSITORY: 'owner/project' }, 'win32', 'x64', '1.2.3'))
+      .toEqual({ provider: 'github', owner: 'owner', repo: 'project', channel: 'latest' })
+  })
+
+  it('retains the generic feed by default and rejects invalid GitHub sources', () => {
+    expect(resolveDesktopAutoUpdatePublisher({ DOWNLOAD_TEST_ORIGIN: 'https://updates.example.com',
+      DOWNLOAD_TEST_RELEASE_ID: RELEASE_ID }, 'win32', 'x64', '1.2.3-alpha.4')).toMatchObject({ provider: 'generic',
+      channel: 'nightly', url: `https://updates.example.com/squid-desk/${RELEASE_ID}/feeds/win-x64/` })
+    expect(() => resolveDesktopAutoUpdatePublisher({ SQUID_DESKTOP_UPDATE_PROVIDER: 'github' }, 'win32', 'x64', '1.2.3'))
+      .toThrow(/SQUID_DESKTOP_GITHUB_REPOSITORY/u)
+    expect(() => resolveDesktopAutoUpdatePublisher({ SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project/extra' }, 'win32', 'x64', '1.2.3'))
+      .toThrow(/owner\/repository/u)
+    expect(() => resolveDesktopAutoUpdatePublisher({ SQUID_DESKTOP_UPDATE_PROVIDER: 'github',
+      SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project' }, 'darwin', 'arm64', '1.2.3'))
+      .toThrow(/Windows x64/u)
+    expect(() => resolveDesktopAutoUpdatePublisher({ SQUID_DESKTOP_UPDATE_PROVIDER: 'bitbucket' }, 'win32', 'x64', '1.2.3'))
+      .toThrow(/generic.*github/u)
   })
 })

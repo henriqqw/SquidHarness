@@ -194,11 +194,14 @@ export async function createDesktopUploadPlan(
     throw new Error(`desktop upload: desktop version ${desktopVersion} does not match current squid version ${squidVersion}`)
   }
 
-  const update = resolveDesktopUploadConfig(environment, target.platform, target.arch)
   const buildRecord = await jsonFile(
     join(artifactsRoot, desktopBuildRecordFilename(targetName)),
     `${targetName} package completion record`,
   )
+  if (buildRecord.updateProvider !== undefined && buildRecord.updateProvider !== 'generic') {
+    throw new Error(`desktop upload: ${targetName} package uses ${String(buildRecord.updateProvider)} updates; use its matching publisher`)
+  }
+  const update = resolveDesktopUploadConfig(environment, target.platform, target.arch)
   // Packaging wrote the version it published; reading it back keeps release settings out of shell variables.
   const recordedVersion = stringField(buildRecord.version, `${targetName} package completion record.version`)
   let buildVersion: string

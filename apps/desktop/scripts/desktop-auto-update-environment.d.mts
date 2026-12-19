@@ -1,5 +1,7 @@
 /** Environment variable that selects the Desktop update deployment. */
 export const DESKTOP_AUTO_UPDATE_ENV: 'SQUID_DESKTOP_AUTO_UPDATE_ENV'
+/** Environment variable that selects the Desktop updater provider. */
+export const DESKTOP_UPDATE_PROVIDER_ENV: 'SQUID_DESKTOP_UPDATE_PROVIDER'
 
 /** Supported Desktop update deployment. */
 export type DesktopAutoUpdateEnvironment = 'test' | 'production'
@@ -61,6 +63,22 @@ export function desktopUpdateMetadataFilename(
   version: string,
   platform: NodeJS.Platform,
 ): string
+
+/**
+ * Resolve the builder's updater provider for one packaged target.
+ * @param env - Packaging environment.
+ * @param platform - Target Node.js platform.
+ * @param arch - Target Node.js architecture.
+ * @param version - Version embedded in the installer.
+ * @returns Resolved electron-builder publisher.
+ */
+export function resolveDesktopAutoUpdatePublisher(
+  env: NodeJS.ProcessEnv,
+  platform: NodeJS.Platform,
+  arch: string,
+  version: string,
+): { provider: 'generic', url: string, channel: 'nightly' }
+  | { provider: 'github', owner: string, repo: string, channel: string }
 
 /**
  * Resolve the public updater URL and object prefixes for one release target.

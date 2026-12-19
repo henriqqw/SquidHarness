@@ -171,6 +171,15 @@ describe('desktop upload plan', () => {
       .rejects.toThrow(failure === 'checksum' ? /SHA-512/u : /completion record/u)
   })
 
+  it('refuses a GitHub release package before resolving COS credentials', async () => {
+    const paths = await fixture('win-x64', '1.2.3', 'production')
+    const recordPath = join(paths.artifactsRoot, 'win-x64-release.json')
+    const record = JSON.parse(await readFile(recordPath, 'utf8')) as Record<string, unknown>
+    await writeFile(recordPath, JSON.stringify({ ...record, updateProvider: 'github' }))
+    await expect(createDesktopUploadPlan('win-x64', { ...paths, environment: {} }))
+      .rejects.toThrow(/uses github updates; use its matching publisher/u)
+  })
+
   it('publishes fixed feeds referencing versioned binaries without overriding CDN cache policy', async () => {
     const paths = await fixture('win-x64', '1.2.3', 'production')
     const plan = await createDesktopUploadPlan('win-x64', paths)

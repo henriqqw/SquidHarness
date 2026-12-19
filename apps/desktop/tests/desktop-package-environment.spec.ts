@@ -128,6 +128,17 @@ describe('Desktop local packaging configuration', () => {
     })
   })
 
+  it('loads the GitHub update provider and repository from the Windows package file', async () => {
+    await withDirectory(async (directory) => {
+      await writeFile(join(directory, '.env.windows'), 'SQUID_DESKTOP_UPDATE_PROVIDER=github\nSQUID_DESKTOP_GITHUB_REPOSITORY=owner/project\n')
+      const parent = { SQUID_DESKTOP_UPDATE_PROVIDER: 'generic', SQUID_DESKTOP_GITHUB_REPOSITORY: 'other/app' }
+      expect(loadDesktopPackageEnvironment('win32', parent, directory)).toMatchObject({
+        SQUID_DESKTOP_UPDATE_PROVIDER: 'github', SQUID_DESKTOP_GITHUB_REPOSITORY: 'owner/project',
+      })
+      expect(parent).toEqual({ SQUID_DESKTOP_UPDATE_PROVIDER: 'generic', SQUID_DESKTOP_GITHUB_REPOSITORY: 'other/app' })
+    })
+  })
+
   it('requires the local file even when ambient configuration exists and rejects other-platform fields', async () => {
     await withDirectory(async (directory) => {
       expect(() => loadDesktopPackageEnvironment('win32', RELEASE, directory)).toThrow(/copy .*\.env.windows.example/u)

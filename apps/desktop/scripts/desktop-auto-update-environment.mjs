@@ -1,9 +1,11 @@
 /** Resolve the Desktop auto-update channel and its Tencent COS destination. */
 
-import { valid } from 'semver'
+import { prerelease, valid } from 'semver'
 
 /** Environment variable that selects the Desktop update deployment. */
 export const DESKTOP_AUTO_UPDATE_ENV = 'SQUID_DESKTOP_AUTO_UPDATE_ENV'
+/** Environment variable that selects the Desktop updater provider. */
+export const DESKTOP_UPDATE_PROVIDER_ENV = 'SQUID_DESKTOP_UPDATE_PROVIDER'
 
 const UPDATE_ENVIRONMENTS = {
   test: {
@@ -78,6 +80,42 @@ export function desktopUpdateMetadataFilename(version, platform) {
     throw new Error(`desktop auto-update: unsupported metadata platform ${platform}`)
   }
   return `nightly${platform === 'darwin' ? '-mac' : ''}.yml`
+}
+
+/**
+ * Resolve the builder's updater provider for one packaged target.
+ * @param {NodeJS.ProcessEnv} env - Packaging environment.
+ * @param {NodeJS.Platform} platform - Target Node.js platform.
+ * @param {string} arch - Target Node.js architecture.
+ * @param {string} version - Version embedded in the installer.
+ * @returns {{ provider: 'generic', url: string, channel: 'nightly' } | { provider: 'github', owner: string, repo: string, channel: string }} Resolved electron-builder publisher.
+ */
+export function resolveDesktopAutoUpdatePublisher(env, platform, arch, version) {
+  const selected = env[DESKTOP_UPDATE_PROVIDER_ENV]?.trim() || 'generic'
+  if (selected === 'generic') {
+    const update = resolveDesktopAutoUpdateConfig(env, platform, arch)
+    return { provider: 'generic', url: update.publicUrl, channel: 'nightly' }
+  }
+  if (selected !== 'github') {
+    throw new Error(`desktop auto-update: ${DESKTOP_UPDATE_PROVIDER_ENV} must be "generic" or "github"`)
+  }
+  if (platform !== 'win32' || arch !== 'x64') {
+    throw new Error('desktop auto-update: GitHub Releases currently supports Windows x64 only')
+  }
+  if (valid(version) === null) {
+    throw new Error(`desktop auto-update: invalid Desktop version ${JSON.stringify(version)}`)
+  }
+  const repository = env.SQUID_DESKTOP_GITHUB_REPOSITORY?.trim() || env.GITHUB_REPOSITORY?.trim()
+  if (repository === undefined || repository === '') {
+    throw new Error('desktop auto-update: SQUID_DESKTOP_GITHUB_REPOSITORY or GITHUB_REPOSITORY must name owner/repository')
+  }
+  const match = /^([A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)\/([A-Za-z0-9._-]+)$/u.exec(repository)
+  if (match === null || match[2] === '.' || match[2] === '..') {
+    throw new Error('desktop auto-update: GitHub repository must use owner/repository syntax')
+  }
+  const channel = prerelease(version)?.[0]
+  const [, owner, repo] = match
+  return { provider: 'github', owner, repo, channel: typeof channel === 'string' ? channel : 'latest' }
 }
 
 /**

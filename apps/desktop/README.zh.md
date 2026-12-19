@@ -356,6 +356,22 @@ Mac 打包从 `.env.macos` 读取三个调优字段：
 
 Apple 工具使用 macOS 当前活动网络服务的 HTTP/HTTPS 代理。配置公证代理后，打包会检查代理可达性、保存该服务的设置，在两条产物任务期间启用代理，并在两条任务均结束后恢复原设置。对于原本关闭、服务器为空且端口为零的代理，恢复时仅关闭代理；临时服务器和端口可能保留，但不生效。仅生成目录的打包会在签名目录构建完成后的 App 公证期间启用代理。这会临时影响其他应用，并要求修改系统代理的权限；必须先禁用 PAC、自动发现、SOCKS 及需要认证的代理配置。打包和恢复在读取恢复记录或修改代理前获取同一个用户级 POSIX 文件锁；进程退出会释放锁的持有权，锁文件保留。该锁在首次使用时才加载 `@squidharness/node-addon-system/flock`，而不是在脚本启动时加载，因此 `check:package` 和打包入口在未构建 `native/system` 的 checkout 上也能加载；加锁时若宿主 addon 二进制或入口的 JavaScript 缺失，加载器会先运行 `pnpm run build:native-system` 和 `pnpm --dir native/system run build:ts` 再加锁，因此恢复命令在这样的 checkout 上同样可用。这会阻止不同 checkout 的代理事务重叠；其他用户及网络设置工具不得同时修改这些设置。SIGINT/SIGTERM 会等待活动任务结束后恢复。强制终止或恢复失败后，先停止残留公证进程，再运行 `pnpm --dir apps/desktop run restore:mac-proxy`；保存的记录会保留到恢复成功。配置检查仅验证 URL 语法，不修改系统设置或连接代理。
 
+<a id="github-releases-windows"></a>
+
+### Windows GitHub Releases
+
+在 `.env.windows` 中设置 `SQUID_DESKTOP_GITHUB_REPOSITORY=owner/repository`，或在 GitHub Actions 中使用 `GITHUB_REPOSITORY`，选择 production 更新策略，然后构建已签名的 Windows x64 安装程序：
+
+```sh
+pnpm run package:desktop:win:x64:github
+```
+
+签名构建会将 GitHub 写入更新源；仅在签名与安装包 smoke 检查成功后才写入完成记录。GitHub 更新要求使用 production 策略和现有 Windows EV 签名配置。
+
+在 GitHub CLI 已通过所选公开仓库的 release 写入权限完成认证后，运行 `pnpm --dir apps/desktop run publish:github`。命令会在创建 release 前检查干净的 production 完成记录、匹配的更新 manifest 和安装程序 SHA-512。它会在打包时对应的 commit 上创建 `v<version>` release 草稿，并附上安装程序、渠道 manifest 和用于差分更新的安装程序 blockmap。缺少产物或版本已发布时会拒绝操作；命令不会发布草稿。
+
+在 GitHub 中检查并发布草稿；发布后，应用现有的定时检查即可发现该 release。用户仍通过 Desktop 更新界面批准下载和安装。稳定版安装仅检查稳定 release；预发布版本按其 SemVer 渠道检查。已安装的旧版本继续使用安装程序中嵌入的更新源，此流程不会迁移旧版本。现有通用 COS 打包和 `upload:*` 命令仍独立运行。
+
 ### 未签名 Windows 测试安装包
 
 在 Windows x64 上，使用完整的未签名打包命令进行本地安装测试：
