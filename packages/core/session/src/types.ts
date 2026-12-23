@@ -133,6 +133,11 @@ export interface SessionHeader {
    * sessions, which default to `'squid'` on resume.
    */
   readonly engine?: string
+  /**
+   * The agent profile this session was created from. Metadata only: the
+   * session's composition is frozen in its preset binding and permission events.
+   */
+  readonly agentProfile?: string
 }
 
 /**
@@ -162,6 +167,7 @@ export interface CreateSessionOptions {
     readonly delegationDepth?: number
     readonly agentPreset?: string
     readonly engine?: string
+    readonly agentProfile?: string
   }
 }
 

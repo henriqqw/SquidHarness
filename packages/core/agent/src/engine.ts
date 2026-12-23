@@ -18,6 +18,16 @@ export function EngineId(id: string): EngineId {
 /** The default engine id used when no engine is specified. */
 export const DEFAULT_ENGINE_ID: EngineId = EngineId('squid')
 
+/** Identifies a persistent agent profile. */
+export type AgentProfileId = Branded<'AgentProfileId'>
+
+export function AgentProfileId(id: string): AgentProfileId {
+  return brandString<AgentProfileId>(id)
+}
+
+/** The four access levels an agent profile can declare. */
+export type AccessLevel = 'read-only' | 'workspace' | 'autonomous' | 'full'
+
 export interface EngineCapabilities {
   readonly steer: boolean
   readonly images: boolean

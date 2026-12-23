@@ -24,6 +24,11 @@ export type * from './projection.ts'
 export * from './consumed-work.ts'
 export * from './model-selection.ts'
 export * from './engine.ts'
+export * from './profile-types.ts'
+export * from './templates.ts'
+export * from './access-level.ts'
+export { MemoryAgentProfileStore, formatProfileInstructions } from './profile-store.ts'
+export type { AgentProfileStore, ResolvedAgentComposition } from './profile-store.ts'
 export { agentCarrier, agentEvents, assembleContextFor, emitAgentEvent } from './dispatch.ts'
 export type { AgentEventDispatch, AgentSubjectEvent } from './dispatch.ts'
 
@@ -88,6 +93,7 @@ export interface CreateAgentOptions {
     readonly origin?: 'subagent'
     readonly delegationDepth?: number
     readonly agentPreset?: string
+    readonly agentProfile?: string
   }
   /** Exact fork-inherited prefix length when the session metadata sets `isSeeded`. */
   readonly inheritedEventCount?: SessionLogOffset
