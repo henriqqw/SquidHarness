@@ -131,6 +131,9 @@ function validateSessionHeader(id: SessionId, input: unknown): SessionHeader {
   if (record.agentPreset !== undefined && typeof record.agentPreset !== 'string') {
     throw new Error('session header agentPreset must be a string')
   }
+  if (record.engine !== undefined && typeof record.engine !== 'string') {
+    throw new Error('session header engine must be a string')
+  }
   return deepFreeze(record as unknown as SessionHeader)
 }
 
@@ -1180,6 +1183,7 @@ export class SessionStore extends Service {
       ...meta?.origin === undefined ? {} : { origin: meta.origin },
       ...meta?.delegationDepth === undefined ? {} : { delegationDepth: meta.delegationDepth },
       ...meta?.agentPreset === undefined ? {} : { agentPreset: meta.agentPreset },
+      ...meta?.engine === undefined ? {} : { engine: meta.engine },
     }
     return Session.create(sessionId, seed, header, options?.inheritedEventCount, this.projections)
   }

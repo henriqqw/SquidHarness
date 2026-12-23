@@ -13,15 +13,19 @@ import { z as zod } from 'zod'
 import { brandString } from '@squidharness/squid-brand'
 import type {
   Agent,
+  AgentEngine,
   AgentFactory,
   AgentHandle,
   AgentOptions,
   AgentSetup,
   CreateAgentOptions,
+  EngineCapabilities,
+  EngineId,
   ResumeAgentOptions,
   SessionStartSource,
   TurnBoundaryProjection,
 } from '@squidharness/squid-agent'
+import { DEFAULT_ENGINE_ID } from '@squidharness/squid-agent'
 import { errorChain, ReasoningEffortId } from '@squidharness/squid-llm'
 import { interruptedTurnClosers, SessionLogOffset, SessionPreparation, SessionSeq } from '@squidharness/squid-session'
 import type { Session, SessionHeader, SessionId } from '@squidharness/squid-session'
@@ -338,7 +342,7 @@ function validateConfiguredAgents(agents: Config['agents']): void {
 }
 
 /** Concrete agent factory and driver service. */
-export class AgentLoop extends Service implements AgentFactory {
+export class AgentLoop extends Service implements AgentEngine, AgentFactory {
   static inject = ['agents', 'sessions', 'llm', 'tools', 'systemPrompt', 'sessionProjections']
 
   /** Runtime schema for declarative agents. */
@@ -355,6 +359,17 @@ export class AgentLoop extends Service implements AgentFactory {
       resumeSessionId: z.string(),
     })).default([]),
   }) as z<{ agents?: Config['agents']; maxParallelToolCalls?: number }, Config>
+
+  readonly id: EngineId = DEFAULT_ENGINE_ID
+  readonly capabilities: EngineCapabilities = {
+    steer: true,
+    images: true,
+    fork: true,
+    compaction: true,
+    usage: true,
+    models: true,
+    streaming: true,
+  }
 
   /** Validated configuration owned by the agent-loop service. */
   readonly config: Config
@@ -385,7 +400,7 @@ export class AgentLoop extends Service implements AgentFactory {
         unregisterTurnBoundary()
       })
     }, 'agentLoop.transactions()')
-    ctx.effect(() => ctx.agents.setFactory(this), 'agentLoop.setFactory()')
+    ctx.effect(() => ctx.agents.engines.register(this), 'agentLoop.registerEngine()')
     ctx.systemPrompt.variable('provider', context => context.agent?.options.provider)
     ctx.systemPrompt.variable('model', context => context.agent?.options.model)
 
@@ -748,9 +763,10 @@ export class AgentLoop extends Service implements AgentFactory {
    * @returns the published handle.
    */
   async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle> {
+    const metaWithEngine = { ...options.meta, engine: this.id as string }
     const preparation = SessionPreparation.create(this.runtime.ctx.sessions.prepare(options.sessionId, {
       ...options.seed === undefined ? {} : { seed: options.seed },
-      ...options.meta === undefined ? {} : { meta: options.meta },
+      meta: metaWithEngine,
       ...options.inheritedEventCount === undefined ? {} : { inheritedEventCount: options.inheritedEventCount },
     }))
     const published = (async () => {

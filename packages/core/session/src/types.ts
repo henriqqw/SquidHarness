@@ -128,6 +128,11 @@ export interface SessionHeader {
    * would replay history the model can no longer act on.
    */
   readonly agentPreset?: string
+  /**
+   * The engine that drives this session's agent. Absent in pre-migration
+   * sessions, which default to `'squid'` on resume.
+   */
+  readonly engine?: string
 }
 
 /**
@@ -156,6 +161,7 @@ export interface CreateSessionOptions {
     readonly origin?: 'subagent'
     readonly delegationDepth?: number
     readonly agentPreset?: string
+    readonly engine?: string
   }
 }
 
