@@ -228,6 +228,7 @@ declare module '@squidharness/squid-typert-protocol' {
     'session/fork-unavailable': { readonly sessionId: SessionId }
     'session/active': { readonly sessionId: SessionId }
     'session/migration-required': { readonly sessionId: SessionId }
+    'session/agent-profiles-unavailable': Record<string, never>
     'subagent/not-found': {
       readonly parentSessionId: SessionId
       readonly childSessionId: SessionId

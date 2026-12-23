@@ -17,6 +17,7 @@ import type { Agent } from './types.ts'
 import type { AgentOptions, SessionStartSource } from './runtime-types.ts'
 import { DEFAULT_ENGINE_ID } from './engine.ts'
 import type { EngineCapabilities, EngineId } from './engine.ts'
+import type { AgentProfileStore } from './profile-store.ts'
 
 export * from './runtime-types.ts'
 export * from './types.ts'
@@ -35,6 +36,7 @@ export type { AgentEventDispatch, AgentSubjectEvent } from './dispatch.ts'
 declare module '@squidharness/cordis' {
   interface Context {
     agents: AgentRegistry
+    agentProfiles: AgentProfileStore
   }
 }
 

@@ -2,7 +2,8 @@
 
 import { hostname } from 'node:os'
 import { resolve } from 'node:path'
-import type { Agent } from '@squidharness/squid-agent'
+import type { Agent, AgentProfile, AgentProfileDraft, AgentTemplate } from '@squidharness/squid-agent'
+import { AgentProfileId, type AgentProfileStore } from '@squidharness/squid-agent'
 import type {} from '@squidharness/squid-fs'
 import { Context } from '@squidharness/cordis'
 import z from '@squidharness/schemastery'
@@ -571,7 +572,58 @@ export class SessionController extends TypertRemoteService {
     return this.controlState.control(signal)
   }
 
+  // ── Agent profiles ────────────────────────────────────────────────
 
+  private requireProfiles(): AgentProfileStore {
+    const store = this.ctx.get('agentProfiles')
+    if (store === undefined) throw new RemoteError('session/agent-profiles-unavailable', 'agent profiles are not available', {})
+    return store
+  }
+
+  @Remote('listAgentProfiles')
+  listAgentProfiles(): Promise<readonly AgentProfile[]> {
+    return this.requireProfiles().list()
+  }
+
+  @Remote('getAgentProfile')
+  getAgentProfile(id: string): Promise<AgentProfile | undefined> {
+    return this.requireProfiles().get(AgentProfileId(id))
+  }
+
+  @Remote('createAgentProfile')
+  createAgentProfile(draft: AgentProfileDraft): Promise<AgentProfile> {
+    return this.requireProfiles().create(draft)
+  }
+
+  @Remote('updateAgentProfile')
+  updateAgentProfile(id: string, patch: Partial<AgentProfileDraft>): Promise<AgentProfile> {
+    return this.requireProfiles().update(AgentProfileId(id), patch)
+  }
+
+  @Remote('archiveAgentProfile')
+  archiveAgentProfile(id: string): Promise<void> {
+    return this.requireProfiles().archive(AgentProfileId(id))
+  }
+
+  @Remote('unarchiveAgentProfile')
+  unarchiveAgentProfile(id: string): Promise<void> {
+    return this.requireProfiles().unarchive(AgentProfileId(id))
+  }
+
+  @Remote('duplicateAgentProfile')
+  duplicateAgentProfile(id: string, overrides?: Partial<AgentProfileDraft>): Promise<AgentProfile> {
+    return this.requireProfiles().duplicate(AgentProfileId(id), overrides)
+  }
+
+  @Remote('listAgentTemplates')
+  listAgentTemplates(): readonly AgentTemplate[] {
+    return this.requireProfiles().templates
+  }
+
+  @Remote('createAgentFromTemplate')
+  createAgentFromTemplate(templateId: string, overrides?: Partial<AgentProfileDraft>): Promise<AgentProfile> {
+    return this.requireProfiles().createFromTemplate(templateId, overrides)
+  }
 }
 
 export { buildModelCatalog }
