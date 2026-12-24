@@ -451,6 +451,10 @@
     - id: ui-jobs
       name: '@squidharness/squid-client-ui-jobs'
 
+    # Codex engine: maps the Codex app-server protocol to AgentEngine.
+    - id: codex-engine
+      name: '@squidharness/squid-codex-engine'
+
     # Inbox sidebar panel: attention items and Stop all agents.
     - id: ui-inbox
       name: '@squidharness/squid-client-ui-inbox'

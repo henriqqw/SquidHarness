@@ -138,6 +138,11 @@ export interface SessionHeader {
    * session's composition is frozen in its preset binding and permission events.
    */
   readonly agentProfile?: string
+  /**
+   * Codex app-server thread id, written at thread creation and read at resume.
+   * Present only for sessions driven by the Codex engine.
+   */
+  readonly codexThreadId?: string
 }
 
 /**

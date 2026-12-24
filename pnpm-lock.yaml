@@ -2845,6 +2845,9 @@ importers:
       '@squidharness/squid-cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
+      '@squidharness/squid-codex-engine':
+        specifier: workspace:*
+        version: link:../../engine/codex
       '@squidharness/squid-command-compact':
         specifier: workspace:*
         version: link:../../compaction/command-compact
@@ -8085,6 +8088,49 @@ importers:
       '@squidharness/squid-session':
         specifier: workspace:*
         version: link:../../core/session
+
+  packages/engine/codex:
+    dependencies:
+      '@squidharness/squid-codex-protocol':
+        specifier: workspace:*
+        version: link:../../subagent/codex-protocol
+      '@squidharness/squid-loopback-mcp':
+        specifier: workspace:*
+        version: link:../loopback-mcp
+      '@squidharness/squid-sdk-protocol':
+        specifier: workspace:*
+        version: link:../../sdk/protocol
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+
+  packages/engine/loopback-mcp:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-sdk-protocol':
+        specifier: workspace:*
+        version: link:../../sdk/protocol
+      '@squidharness/squid-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/experimental/agent-team:
     dependencies:
@@ -14438,6 +14484,21 @@ importers:
         specifier: workspace:*
         version: link:../storage
 
+  packages/subagent/codex-protocol:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-sdk-protocol':
+        specifier: workspace:*
+        version: link:../../sdk/protocol
+      '@squidharness/squid-subagent':
+        specifier: workspace:*
+        version: link:../subagent
+
   packages/subagent/subagent:
     dependencies:
       '@squidharness/schemastery':
@@ -14683,6 +14744,9 @@ importers:
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@squidharness/squid-codex-protocol':
+        specifier: workspace:*
+        version: link:../codex-protocol
       '@squidharness/squid-sdk-protocol':
         specifier: workspace:*
         version: link:../../sdk/protocol

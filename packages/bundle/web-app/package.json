@@ -101,6 +101,7 @@
     "@squidharness/squid-client-ui-session": "workspace:*",
     "@squidharness/squid-client-ui-agents": "workspace:*",
     "@squidharness/squid-client-ui-inbox": "workspace:*",
+    "@squidharness/squid-codex-engine": "workspace:*",
     "@squidharness/squid-client-ui-schedule": "workspace:*",
     "@squidharness/squid-client-ui-settings": "workspace:*",
     "@squidharness/squid-client-ui-settings-connectors": "workspace:*",

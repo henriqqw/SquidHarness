@@ -2,8 +2,8 @@
 
 import { hostname } from 'node:os'
 import { resolve } from 'node:path'
-import type { Agent, AgentProfile, AgentProfileDraft, AgentTemplate, AttentionItem } from '@squidharness/squid-agent'
-import { AgentProfileId, AttentionItemId, type AgentProfileStore, type AttentionRegistry } from '@squidharness/squid-agent'
+import type { Agent, AgentProfile, AgentProfileDraft, AgentTemplate, AttentionItem, EngineCapabilities } from '@squidharness/squid-agent'
+import { AgentProfileId, AttentionItemId, EngineId, type AgentProfileStore, type AttentionRegistry } from '@squidharness/squid-agent'
 import type {} from '@squidharness/squid-fs'
 import { Context } from '@squidharness/cordis'
 import z from '@squidharness/schemastery'
@@ -687,6 +687,21 @@ export class SessionController extends TypertRemoteService {
   @Remote('isAgentsHalted')
   isAgentsHalted(): boolean {
     return this.ctx.agents.isHalted
+  }
+
+  @Remote('engineCapabilities')
+  engineCapabilities(engineId: string): EngineCapabilities | null {
+    const engine = this.ctx.agents.engines.get(EngineId(engineId))
+    return engine?.capabilities ?? null
+  }
+
+  @Remote('answerAttentionItem')
+  answerAttentionItem(itemId: string): void {
+    const attention = this.ctx.get('attention' as never) as AttentionRegistry | undefined
+    if (attention === undefined) {
+      throw new RemoteError('session/attention-unavailable', 'attention registry is not available', {})
+    }
+    attention.answer(AttentionItemId(itemId))
   }
 }
 
