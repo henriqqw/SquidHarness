@@ -2130,6 +2130,18 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
 
+  packages/browser-use/agent-browser:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+
   packages/browser-use/browser-use:
     devDependencies:
       '@squidharness/cordis':
@@ -2617,6 +2629,9 @@ importers:
       '@squidharness/squid-acp-engine':
         specifier: workspace:*
         version: link:../../engine/acp
+      '@squidharness/squid-agent-browser':
+        specifier: workspace:*
+        version: link:../../browser-use/agent-browser
       '@squidharness/squid-agent-instructions':
         specifier: workspace:*
         version: link:../../context/agent-instructions

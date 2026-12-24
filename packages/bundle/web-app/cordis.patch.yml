@@ -467,6 +467,10 @@
     - id: acp-engine
       name: '@squidharness/squid-acp-engine'
 
+    # Per-agent browser with persistent profiles and takeover protocol.
+    - id: agent-browser
+      name: '@squidharness/squid-agent-browser'
+
     # WSL environment: connection, filesystem, subprocess and sandbox inside a WSL distribution.
     - id: wsl
       name: '@squidharness/squid-wsl'

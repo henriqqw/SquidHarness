@@ -65,6 +65,7 @@
     "@squidharness/squid-api-settings-controller": "workspace:*",
     "@squidharness/squid-api-connections-controller": "workspace:*",
     "@squidharness/squid-api-terminal-controller": "workspace:*",
+    "@squidharness/squid-agent-browser": "workspace:*",
     "@squidharness/squid-wsl": "workspace:*",
     "@squidharness/squid-fs-wsl": "workspace:*",
     "@squidharness/squid-subprocess-wsl": "workspace:*",
