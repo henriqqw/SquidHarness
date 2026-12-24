@@ -2,8 +2,8 @@
 
 import { hostname } from 'node:os'
 import { resolve } from 'node:path'
-import type { Agent, AgentProfile, AgentProfileDraft, AgentTemplate } from '@squidharness/squid-agent'
-import { AgentProfileId, type AgentProfileStore } from '@squidharness/squid-agent'
+import type { Agent, AgentProfile, AgentProfileDraft, AgentTemplate, AttentionItem } from '@squidharness/squid-agent'
+import { AgentProfileId, AttentionItemId, type AgentProfileStore, type AttentionRegistry } from '@squidharness/squid-agent'
 import type {} from '@squidharness/squid-fs'
 import { Context } from '@squidharness/cordis'
 import z from '@squidharness/schemastery'
@@ -623,6 +623,70 @@ export class SessionController extends TypertRemoteService {
   @Remote('createAgentFromTemplate')
   createAgentFromTemplate(templateId: string, overrides?: Partial<AgentProfileDraft>): Promise<AgentProfile> {
     return this.requireProfiles().createFromTemplate(templateId, overrides)
+  }
+
+  // ── Attention / Inbox ─────────────────────────────────────────────
+
+  private requireAttention(): AttentionRegistry {
+    const reg = this.ctx.get('attention')
+    if (reg === undefined) throw new RemoteError('session/attention-unavailable', 'attention registry is not available', {})
+    return reg
+  }
+
+  @Remote('listAttentionItems')
+  listAttentionItems(): readonly AttentionItem[] {
+    return this.requireAttention().list()
+  }
+
+  @Remote('waitingAttentionItems')
+  waitingAttentionItems(): readonly AttentionItem[] {
+    return this.requireAttention().waiting()
+  }
+
+  @Remote('dismissAttentionItem')
+  dismissAttentionItem(id: string): void {
+    this.requireAttention().dismiss(AttentionItemId(id))
+  }
+
+  @Remote({ mode: 'stream' })
+  async *watchAttention(signal: AbortSignal): AsyncIterable<readonly AttentionItem[]> {
+    const attention = this.requireAttention()
+    let pending = false
+    let wake: (() => void) | undefined
+    const stop = attention.subscribe(() => { pending = true; wake?.() })
+    const abort = (): void => { wake?.() }
+    signal.addEventListener('abort', abort, { once: true })
+    try {
+      yield attention.list()
+      while (!signal.aborted) {
+        if (pending) { pending = false; yield attention.list(); continue }
+        await new Promise<void>((resolve) => { wake = resolve })
+      }
+    } finally {
+      stop()
+      signal.removeEventListener('abort', abort)
+    }
+  }
+
+  // ── Stop all / Resume ─────────────────────────────────────────────
+
+  @Remote('stopAllAgents')
+  stopAllAgents(): { stopped: string[]; failed: string[] } {
+    const result = this.ctx.agents.stopAll()
+    return {
+      stopped: result.stopped.map(id => id as string),
+      failed: result.failed.map(id => id as string),
+    }
+  }
+
+  @Remote('resumeAgents')
+  resumeAgents(): void {
+    this.ctx.agents.resumeAll()
+  }
+
+  @Remote('isAgentsHalted')
+  isAgentsHalted(): boolean {
+    return this.ctx.agents.isHalted
   }
 }
 

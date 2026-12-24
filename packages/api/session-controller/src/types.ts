@@ -229,6 +229,8 @@ declare module '@squidharness/squid-typert-protocol' {
     'session/active': { readonly sessionId: SessionId }
     'session/migration-required': { readonly sessionId: SessionId }
     'session/agent-profiles-unavailable': Record<string, never>
+    'session/attention-unavailable': Record<string, never>
+    'session/agents-halted': Record<string, never>
     'subagent/not-found': {
       readonly parentSessionId: SessionId
       readonly childSessionId: SessionId

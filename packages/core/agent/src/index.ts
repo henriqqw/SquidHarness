@@ -18,6 +18,7 @@ import type { AgentOptions, SessionStartSource } from './runtime-types.ts'
 import { DEFAULT_ENGINE_ID } from './engine.ts'
 import type { EngineCapabilities, EngineId } from './engine.ts'
 import type { AgentProfileStore } from './profile-store.ts'
+import type { AttentionRegistry } from './attention.ts'
 
 export * from './runtime-types.ts'
 export * from './types.ts'
@@ -30,6 +31,8 @@ export * from './templates.ts'
 export * from './access-level.ts'
 export { MemoryAgentProfileStore, formatProfileInstructions } from './profile-store.ts'
 export type { AgentProfileStore, ResolvedAgentComposition } from './profile-store.ts'
+export { AttentionRegistry } from './attention.ts'
+export type { AttentionItem, AttentionItemKind } from './attention.ts'
 export { agentCarrier, agentEvents, assembleContextFor, emitAgentEvent } from './dispatch.ts'
 export type { AgentEventDispatch, AgentSubjectEvent } from './dispatch.ts'
 
@@ -37,6 +40,7 @@ declare module '@squidharness/cordis' {
   interface Context {
     agents: AgentRegistry
     agentProfiles: AgentProfileStore
+    attention: AttentionRegistry
   }
 }
 
@@ -669,6 +673,35 @@ export class AgentRegistry extends Service {
     return [...this.store.values()]
       .filter(entry => entry.owner === undefined)
       .map(entry => entry.agent)
+  }
+
+  private halted = false
+
+  /** Whether new agent creation/resume is blocked by a Stop all action. */
+  get isHalted(): boolean { return this.halted }
+
+  /**
+   * Cancel every live agent and block new creation/resume until
+   * {@link resumeAll} is called.
+   */
+  stopAll(): { stopped: SessionId[]; failed: SessionId[] } {
+    const stopped: SessionId[] = []
+    const failed: SessionId[] = []
+    for (const [id, entry] of this.store) {
+      try {
+        entry.agent.cancel({ kind: 'user' }, { keepInbox: true })
+        stopped.push(id)
+      } catch {
+        failed.push(id)
+      }
+    }
+    this.halted = true
+    return { stopped, failed }
+  }
+
+  /** Clear the halted flag so agents can be created and resumed again. */
+  resumeAll(): void {
+    this.halted = false
   }
 
   /** Reject new initiator boundaries while inherited continuations drain. */

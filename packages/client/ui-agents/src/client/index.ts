@@ -27,10 +27,20 @@ async function loadAgents(ctx: ClientContext): Promise<readonly AgentProfile[]> 
   }
 }
 
+async function loadHalted(ctx: ClientContext): Promise<boolean> {
+  try {
+    const result = await ctx.remote.session.isAgentsHalted()
+    return result.ok ? result.value : false
+  } catch {
+    return false
+  }
+}
+
 export default function apply(ctx: ClientContext) {
   const state = {
     agents: [] as AgentProfile[],
     view: 'list' as 'list' | 'create' | `agent:${string}`,
+    halted: false,
   }
 
   ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
@@ -51,9 +61,21 @@ export default function apply(ctx: ClientContext) {
         refresh: async () => {
           state.agents = [...await loadAgents(ctx)]
         },
+        halted: state.halted,
+        onStopAll: async () => {
+          try { await ctx.remote.session.stopAllAgents() } catch { /* noop */ }
+          state.halted = true
+        },
+        onResume: async () => {
+          try { await ctx.remote.session.resumeAgents() } catch { /* noop */ }
+          state.halted = false
+        },
       }),
     }),
   }, AgentsPanel))
 
-  loadAgents(ctx).then((profiles) => { state.agents = [...profiles] })
+  Promise.all([loadAgents(ctx), loadHalted(ctx)]).then(([profiles, halted]) => {
+    state.agents = [...profiles]
+    state.halted = halted
+  })
 }

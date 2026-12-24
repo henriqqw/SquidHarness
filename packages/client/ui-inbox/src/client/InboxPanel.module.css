@@ -1,0 +1,133 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border, #333);
+}
+
+.title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.section {
+  padding: 8px 0;
+}
+
+.sectionTitle {
+  padding: 4px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted, #888);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.item:hover {
+  background: var(--color-surface-hover, rgba(255, 255, 255, 0.04));
+}
+
+.kindIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.kindApproval {
+  background: var(--color-signal-yellow-bg, rgba(255, 193, 7, 0.15));
+  color: var(--color-signal-yellow, #ffc107);
+}
+
+.kindError {
+  background: var(--color-signal-red-bg, rgba(229, 57, 53, 0.15));
+  color: var(--color-signal-red, #e53935);
+}
+
+.kindResult {
+  background: var(--color-signal-green-bg, rgba(76, 175, 80, 0.15));
+  color: var(--color-signal-green, #4caf50);
+}
+
+.kindDefault {
+  background: var(--color-surface-elevated, rgba(255, 255, 255, 0.08));
+  color: var(--color-text-muted, #888);
+}
+
+.itemContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.itemAgent {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-primary, #fff);
+}
+
+.itemSummary {
+  font-size: 12px;
+  color: var(--color-text-secondary, #aaa);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itemActions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  color: var(--color-text-muted, #888);
+  font-size: 13px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.haltedBanner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--color-signal-red-bg, rgba(229, 57, 53, 0.15));
+  color: var(--color-signal-red, #e53935);
+  font-size: 12px;
+  font-weight: 600;
+}

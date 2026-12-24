@@ -451,6 +451,10 @@
     - id: ui-jobs
       name: '@squidharness/squid-client-ui-jobs'
 
+    # Inbox sidebar panel: attention items and Stop all agents.
+    - id: ui-inbox
+      name: '@squidharness/squid-client-ui-inbox'
+
     # Agent profiles sidebar panel, creation flow and agent page.
     - id: ui-agents
       name: '@squidharness/squid-client-ui-agents'

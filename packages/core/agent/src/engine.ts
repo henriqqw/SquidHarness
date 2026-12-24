@@ -25,6 +25,13 @@ export function AgentProfileId(id: string): AgentProfileId {
   return brandString<AgentProfileId>(id)
 }
 
+/** Identifies an attention item in the Inbox. */
+export type AttentionItemId = Branded<'AttentionItemId'>
+
+export function AttentionItemId(id: string): AttentionItemId {
+  return brandString<AttentionItemId>(id)
+}
+
 /** The four access levels an agent profile can declare. */
 export type AccessLevel = 'read-only' | 'workspace' | 'autonomous' | 'full'
 

@@ -10,12 +10,15 @@ export interface AgentsPanelInjected {
   readonly onSelect: (id: string) => void
   readonly onCreate: () => void
   readonly refresh: () => Promise<void>
+  readonly halted: boolean
+  readonly onStopAll: () => void
+  readonly onResume: () => void
 }
 
 export type AgentsPanelProps = PropsRuntime<'main'> & { useAgents: () => AgentsPanelInjected }
 
 export function AgentsPanel({ useAgents }: AgentsPanelProps) {
-  const { agents, onSelect, onCreate } = useAgents()
+  const { agents, onSelect, onCreate, halted, onStopAll, onResume } = useAgents()
   const [search, setSearch] = useState('')
 
   const filtered = search
@@ -26,9 +29,14 @@ export function AgentsPanel({ useAgents }: AgentsPanelProps) {
     <div className={css.root}>
       <div className={css.header}>
         <span className={css.title}>Agents</span>
-        <Button variant="ghost" onClick={onCreate}>
-          <IconPlusOutlineRegular size={16} />
-        </Button>
+        <div style={{ display: 'flex', gap: 4 }}>
+          {halted
+            ? <Button size="small" variant="outline" onClick={onResume}>Resume</Button>
+            : <Button size="small" variant="outline" onClick={onStopAll}>Stop all</Button>}
+          <Button variant="ghost" onClick={onCreate}>
+            <IconPlusOutlineRegular size={16} />
+          </Button>
+        </div>
       </div>
 
       {agents.length > 3 && (
