@@ -24,6 +24,7 @@ import type {
   AgentHandle,
   CreateAgentOptions,
   ResumeAgentOptions,
+  EngineProbeResult,
 } from '@squidharness/squid-agent'
 import { EngineId, type EngineCapabilities } from '@squidharness/squid-agent/engine'
 import type { Agent } from '@squidharness/squid-agent/types'
@@ -60,6 +61,10 @@ export default class AcpEngine extends Service implements AgentEngine {
   constructor(ctx: Context) {
     super(ctx, 'acpEngine', true)
     ctx.effect(() => ctx.agents.engines.register(this), 'acpEngine.registerEngine()')
+  }
+
+  async probe(): Promise<EngineProbeResult> {
+    return { status: 'ready', message: 'ACP is a protocol; version comes per-session from initialize' }
   }
 
   async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle> {

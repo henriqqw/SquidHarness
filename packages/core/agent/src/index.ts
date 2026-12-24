@@ -186,17 +186,25 @@ export interface AgentHandle {
  * The `squid` engine is the built-in loop; external engines (Codex, Claude
  * Code, ACP programs) are added by later specs.
  */
+export interface EngineProbeResult {
+  readonly status: 'ready' | 'not-installed' | 'needs-key' | 'error'
+  readonly version?: string | undefined
+  readonly message?: string | undefined
+}
+
 export interface AgentEngine {
   readonly id: EngineId
   readonly capabilities: EngineCapabilities
   createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle>
   resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle>
+  probe?(): Promise<EngineProbeResult>
 }
 
 export interface AgentEngineRegistry {
   register(engine: AgentEngine): () => void
   get(id: EngineId): AgentEngine | undefined
   list(): EngineId[]
+  probe(id: EngineId): Promise<EngineProbeResult>
   readonly defaultId: EngineId
 }
 
@@ -260,6 +268,13 @@ class EngineRegistryImpl implements AgentEngineRegistry {
 
   list(): EngineId[] {
     return [...this.store.keys()]
+  }
+
+  async probe(id: EngineId): Promise<EngineProbeResult> {
+    const engine = this.store.get(id)
+    if (engine === undefined) return { status: 'not-installed', message: `engine "${id}" is not registered` }
+    if (engine.probe !== undefined) return engine.probe()
+    return { status: 'ready' }
   }
 
   require(id: EngineId): AgentEngine {

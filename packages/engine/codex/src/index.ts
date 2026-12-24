@@ -14,12 +14,15 @@ import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { Service, type Context } from '@squidharness/cordis'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import type {
   AgentEngine,
   AgentHandle,
   CreateAgentOptions,
   ResumeAgentOptions,
   AttentionItemId,
+  EngineProbeResult,
 } from '@squidharness/squid-agent'
 import { EngineId, type EngineCapabilities, type AccessLevel } from '@squidharness/squid-agent/engine'
 import type { Agent } from '@squidharness/squid-agent/types'
@@ -84,6 +87,18 @@ export default class CodexEngine extends Service implements AgentEngine {
   constructor(ctx: Context) {
     super(ctx, 'codexEngine', true)
     ctx.effect(() => ctx.agents.engines.register(this), 'codexEngine.registerEngine()')
+  }
+
+  async probe(): Promise<EngineProbeResult> {
+    try {
+      const { stdout } = await promisify(execFile)('codex', ['--version'], { timeout: 5000 })
+      const version = stdout.trim().split('\n')[0]
+      return { status: 'ready', version }
+    } catch (err: unknown) {
+      const code = (err as { code?: string }).code
+      if (code === 'ENOENT') return { status: 'not-installed', message: 'codex is not on PATH' }
+      return { status: 'error', message: String(err) }
+    }
   }
 
   async createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle> {

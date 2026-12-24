@@ -1,0 +1,57 @@
+{
+  "name": "@squidharness/squid-client-ui-settings-connections-v2",
+  "description": "Connections settings section: engine programs, MCP servers and model providers in one page",
+  "version": "0.2.1-alpha.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/henriqqw/AnotherHarness.git",
+    "directory": "packages/client/ui-settings-connections-v2"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "squid": {
+    "client": {
+      "inject": [
+        "@squidharness/squid-client-locale",
+        "@squidharness/squid-client-ui-settings"
+      ],
+      "platform": "web"
+    },
+    "category": "interface"
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@squidharness/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@squidharness/cordis": "workspace:~",
+    "@squidharness/squid-api-remotes": "workspace:*",
+    "@squidharness/squid-client-locale": "workspace:*",
+    "@squidharness/squid-client-ui-primitives": "workspace:*",
+    "@squidharness/squid-client-ui-renderer": "workspace:*",
+    "@squidharness/squid-client-ui-settings": "workspace:*",
+    "@squidharness/squid-client-ui-slots": "workspace:*",
+    "@types/react": "~18.3.1",
+    "react": "^18.2.0"
+  }
+}

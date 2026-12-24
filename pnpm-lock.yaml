@@ -1194,6 +1194,18 @@ importers:
         specifier: workspace:*
         version: link:../../typert/protocol
 
+  packages/api/connections-controller:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+
   packages/api/gateway:
     dependencies:
       '@squidharness/schemastery':
@@ -2620,6 +2632,9 @@ importers:
       '@squidharness/squid-api-account-controller':
         specifier: workspace:*
         version: link:../../api/account-controller
+      '@squidharness/squid-api-connections-controller':
+        specifier: workspace:*
+        version: link:../../api/connections-controller
       '@squidharness/squid-api-github-connector':
         specifier: workspace:*
         version: link:../../api/github-connector
@@ -2770,6 +2785,9 @@ importers:
       '@squidharness/squid-client-ui-settings-agent-loop':
         specifier: workspace:*
         version: link:../../client/ui-settings-agent-loop
+      '@squidharness/squid-client-ui-settings-connections-v2':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-connections-v2
       '@squidharness/squid-client-ui-settings-connectors':
         specifier: workspace:*
         version: link:../../client/ui-settings-connectors
@@ -5411,6 +5429,36 @@ importers:
       '@squidharness/squid-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../ui-plugin-manager
+      '@squidharness/squid-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@squidharness/squid-client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@squidharness/squid-client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@squidharness/squid-client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.31
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+
+  packages/client/ui-settings-connections-v2:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@squidharness/squid-client-locale':
+        specifier: workspace:*
+        version: link:../locale
       '@squidharness/squid-client-ui-primitives':
         specifier: workspace:*
         version: link:../ui-primitives

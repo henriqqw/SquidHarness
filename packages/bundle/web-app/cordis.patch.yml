@@ -198,6 +198,10 @@
     - id: settings-controller
       name: '@squidharness/squid-api-settings-controller'
 
+    # Connections controller: engine probes and MCP server management.
+    - id: connections-controller
+      name: '@squidharness/squid-api-connections-controller'
+
     # The GitHub connector: signs the GitHub CLI (gh) in and out for the agent
     # over the githubConnector Remote; the token stays in gh's own store. The
     # state file marks a connected account, which offers the bundled github skill.
@@ -530,6 +534,10 @@
     # also listed as the GitHub entry of the Plugins page.
     - id: ui-settings-connectors
       name: '@squidharness/squid-client-ui-settings-connectors'
+
+    # Settings → Connections: engine programs, MCP servers overview.
+    - id: ui-settings-connections-v2
+      name: '@squidharness/squid-client-ui-settings-connections-v2'
 
     # Settings → Usage: local token totals over the Host usage Remote.
     - id: ui-settings-usage
