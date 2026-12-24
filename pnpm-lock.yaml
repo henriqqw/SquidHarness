@@ -2896,6 +2896,9 @@ importers:
       '@squidharness/squid-file-reference-local':
         specifier: workspace:*
         version: link:../../context/file-reference-local
+      '@squidharness/squid-fs-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/fs-wsl
       '@squidharness/squid-host-directory-picker-auto':
         specifier: workspace:*
         version: link:../../host/directory-picker-auto
@@ -2944,6 +2947,9 @@ importers:
       '@squidharness/squid-plugin-manager':
         specifier: workspace:*
         version: link:../../boot/plugin-manager
+      '@squidharness/squid-sandbox-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/sandbox-wsl
       '@squidharness/squid-schedule':
         specifier: workspace:*
         version: link:../../schedule/schedule
@@ -2971,6 +2977,9 @@ importers:
       '@squidharness/squid-subprocess':
         specifier: workspace:*
         version: link:../../subprocess/subprocess
+      '@squidharness/squid-subprocess-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/subprocess-wsl
       '@squidharness/squid-terminal':
         specifier: workspace:*
         version: link:../../terminal/terminal
@@ -3046,6 +3055,9 @@ importers:
       '@squidharness/squid-workspace-changes':
         specifier: workspace:*
         version: link:../../deliverables/workspace-changes
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/wsl
       commander:
         specifier: ^15.0.0
         version: 15.0.0
@@ -16279,6 +16291,57 @@ importers:
       '@squidharness/squid-typert-protocol':
         specifier: workspace:*
         version: link:../../typert/protocol
+
+  packages/wsl/fs-wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-fs':
+        specifier: workspace:*
+        version: link:../../fs/fs
+      '@squidharness/squid-sandbox':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox
+      '@squidharness/squid-sandbox-policy':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-policy
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../wsl
+
+  packages/wsl/sandbox-wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-sandbox':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../wsl
+
+  packages/wsl/subprocess-wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../wsl
+
+  packages/wsl/wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
 
   python/sdk-runtime:
     dependencies:

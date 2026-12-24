@@ -467,6 +467,16 @@
     - id: acp-engine
       name: '@squidharness/squid-acp-engine'
 
+    # WSL environment: connection, filesystem, subprocess and sandbox inside a WSL distribution.
+    - id: wsl
+      name: '@squidharness/squid-wsl'
+    - id: fs-wsl
+      name: '@squidharness/squid-fs-wsl'
+    - id: subprocess-wsl
+      name: '@squidharness/squid-subprocess-wsl'
+    - id: sandbox-wsl
+      name: '@squidharness/squid-sandbox-wsl'
+
     # Inbox sidebar panel: attention items and Stop all agents.
     - id: ui-inbox
       name: '@squidharness/squid-client-ui-inbox'
