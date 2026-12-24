@@ -7910,6 +7910,9 @@ importers:
       '@squidharness/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
       '@squidharness/squid-agent':
         specifier: workspace:*
         version: link:../agent
@@ -8027,6 +8030,9 @@ importers:
       '@squidharness/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
       '@squidharness/squid-agent':
         specifier: workspace:*
         version: link:../agent

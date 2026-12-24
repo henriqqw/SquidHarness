@@ -12,11 +12,12 @@ import { randomUUID } from 'node:crypto'
 import { promisify } from 'node:util'
 import { Context, Service } from '@squidharness/cordis'
 import { brandString } from '@squidharness/squid-brand'
+import type { Branded } from '@squidharness/squid-brand'
 import type { TaskItemId } from '@squidharness/squid-channels'
 
 const execFileAsync = promisify(execFile)
 
-export type BuildRecipeId = string & { readonly __brand: 'BuildRecipeId' }
+export type BuildRecipeId = Branded<'BuildRecipeId'>
 function newBuildRecipeId(): BuildRecipeId { return brandString<BuildRecipeId>(randomUUID()) }
 
 export interface WorktreeHandle {
@@ -171,7 +172,7 @@ export class BuildRecipeRegistry extends Service {
     for (const step of recipe.steps) {
       const start = Date.now()
       try {
-        const [cmd, ...args] = step.command.split(/\s+/)
+        const [cmd = '', ...args] = step.command.split(/\s+/)
         await execFileAsync(cmd, args, {
           cwd: step.cwd ?? worktreePath,
           timeout: step.timeout ?? 120_000,

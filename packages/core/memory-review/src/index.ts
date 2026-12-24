@@ -8,7 +8,8 @@
  * @module @squidharness/squid-memory-review
  */
 
-import { Context, Service, Schema } from '@squidharness/cordis'
+import { Context, Service } from '@squidharness/cordis'
+import Schema from '@squidharness/schemastery'
 import type { AgentProfileId, AttentionRegistry } from '@squidharness/squid-agent'
 import type { MemoryStore, MemorySaveInput } from '@squidharness/squid-memory'
 import type { SessionId } from '@squidharness/squid-session'
@@ -122,7 +123,6 @@ export class ConversationReviewer extends Service {
         kind: 'result',
         agentProfileId: agentId,
         sessionId,
-        agentName: undefined,
         summary: `${saved} memory candidate${saved === 1 ? '' : 's'} from session`,
       })
     }

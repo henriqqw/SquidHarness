@@ -15,7 +15,7 @@
       "path": "../../core/agent"
     },
     {
-      "path": "../../remote/typert-protocol"
+      "path": "../../typert/protocol"
     }
   ]
 }

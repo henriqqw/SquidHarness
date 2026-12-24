@@ -1,5 +1,6 @@
 /** BFF controller for the agent memory store. */
 
+import type { Context } from '@squidharness/cordis'
 import { TypertRemoteService, Remote } from '@squidharness/squid-typert-protocol'
 import type {
   MemoryRecord,
@@ -34,8 +35,11 @@ interface AcceptParams {
 }
 
 export class MemoryController extends TypertRemoteService {
-  static override namespace = 'memory' as const
   static inject = ['memory'] as const
+
+  constructor(ctx: Context) {
+    super(ctx, 'memoryController', { namespace: 'memory' })
+  }
 
   @Remote
   list(params: ListParams): readonly MemoryRecord[] {

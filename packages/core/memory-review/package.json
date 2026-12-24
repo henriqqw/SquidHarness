@@ -36,6 +36,7 @@
     "@squidharness/squid-agent": "workspace:*",
     "@squidharness/squid-brand": "workspace:*",
     "@squidharness/squid-memory": "workspace:*",
-    "@squidharness/squid-session": "workspace:*"
+    "@squidharness/squid-session": "workspace:*",
+    "@squidharness/schemastery": "workspace:*"
   }
 }

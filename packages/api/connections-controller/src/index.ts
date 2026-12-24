@@ -7,9 +7,8 @@
 
 import type { Context } from '@squidharness/cordis'
 import { Remote, TypertRemoteService } from '@squidharness/squid-typert-protocol'
-import type { EngineProbeResult, EngineCapabilities } from '@squidharness/squid-agent'
-import type { EngineId } from '@squidharness/squid-agent/engine'
-import { DEFAULT_ENGINE_ID } from '@squidharness/squid-agent/engine'
+import type { EngineProbeResult, EngineCapabilities, EngineId } from '@squidharness/squid-agent'
+import { DEFAULT_ENGINE_ID } from '@squidharness/squid-agent'
 
 export interface EngineCard {
   readonly id: string

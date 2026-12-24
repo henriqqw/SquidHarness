@@ -9,13 +9,15 @@ export class WslSandboxProvider extends SandboxProvider {
 
   private landlockAvailable: boolean | undefined
 
-  override async confine(argv: readonly string[], policy: SandboxPolicy, signal?: AbortSignal): Promise<ConfinedArgv> {
+  override async confine(argv: readonly string[], _policy: SandboxPolicy, signal?: AbortSignal): Promise<ConfinedArgv> {
     signal?.throwIfAborted()
 
     if (this.landlockAvailable === undefined) {
+      const opts: { timeout: number; signal?: AbortSignal } = { timeout: 5_000 }
+      if (signal !== undefined) opts.signal = signal
       const result = await this.ctx.wsl.exec(
         ['sh', '-c', 'cat /sys/kernel/security/lsm 2>/dev/null || echo none'],
-        { timeout: 5_000, signal },
+        opts,
       )
       this.landlockAvailable = result.stdout.includes('landlock')
     }

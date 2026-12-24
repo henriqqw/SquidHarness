@@ -15,7 +15,7 @@
       "path": "../../core/memory"
     },
     {
-      "path": "../../remote/typert-protocol"
+      "path": "../../typert/protocol"
     }
   ]
 }

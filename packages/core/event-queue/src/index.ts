@@ -10,12 +10,13 @@
 import { randomUUID } from 'node:crypto'
 import { Context, Service } from '@squidharness/cordis'
 import { brandString } from '@squidharness/squid-brand'
+import type { Branded } from '@squidharness/squid-brand'
 import type { AgentProfileId } from '@squidharness/squid-agent'
 
-export type EventId = string & { readonly __brand: 'EventId' }
+export type EventId = Branded<'EventId'>
 function newEventId(): EventId { return brandString<EventId>(randomUUID()) }
 
-export type RoutineId = string & { readonly __brand: 'RoutineId' }
+export type RoutineId = Branded<'RoutineId'>
 function newRoutineId(): RoutineId { return brandString<RoutineId>(randomUUID()) }
 
 export type EventStatus = 'pending' | 'processing' | 'done' | 'failed' | 'dead-letter'
@@ -187,7 +188,7 @@ export function parseCronField(field: string, min: number, max: number): readonl
 export function cronMatches(expression: string, date: Date): boolean {
   const parts = expression.split(/\s+/)
   if (parts.length !== 5) return false
-  const [minF, hourF, domF, monF, dowF] = parts
+  const [minF, hourF, domF, monF, dowF] = parts as [string, string, string, string, string]
   const minute = parseCronField(minF, 0, 59)
   const hour = parseCronField(hourF, 0, 23)
   const dom = parseCronField(domF, 1, 31)

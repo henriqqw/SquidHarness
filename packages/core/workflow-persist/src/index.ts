@@ -10,9 +10,10 @@ import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { Context, Service } from '@squidharness/cordis'
 import { brandString } from '@squidharness/squid-brand'
+import type { Branded } from '@squidharness/squid-brand'
 import type { AgentProfileId } from '@squidharness/squid-agent'
 
-export type WorkflowId = string & { readonly __brand: 'WorkflowId' }
+export type WorkflowId = Branded<'WorkflowId'>
 function newWorkflowId(): WorkflowId { return brandString<WorkflowId>(randomUUID()) }
 
 export type WorkflowStatus = 'pending' | 'running' | 'paused' | 'completed' | 'failed'
@@ -164,6 +165,7 @@ export class WorkflowEngine extends Service {
     }
 
     const step = def.steps[state.currentStep]
+    if (step === undefined) return
     const handler = this.handlers.get(step.handler)
     if (handler === undefined) {
       state.status = 'failed'

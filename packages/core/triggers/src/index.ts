@@ -8,12 +8,14 @@
 import { createServer, type Server, type IncomingMessage, type ServerResponse } from 'node:http'
 import { createHmac, randomUUID } from 'node:crypto'
 import { platform } from 'node:os'
-import { Context, Service, Schema } from '@squidharness/cordis'
+import { Context, Service } from '@squidharness/cordis'
+import Schema from '@squidharness/schemastery'
 import { brandString } from '@squidharness/squid-brand'
+import type { Branded } from '@squidharness/squid-brand'
 import type { AgentProfileId } from '@squidharness/squid-agent'
 import type { EventQueue } from '@squidharness/squid-event-queue'
 
-export type TriggerRuleId = string & { readonly __brand: 'TriggerRuleId' }
+export type TriggerRuleId = Branded<'TriggerRuleId'>
 function newTriggerRuleId(): TriggerRuleId { return brandString<TriggerRuleId>(randomUUID()) }
 
 // ── Tray ────────────────────────────────────────────────────────────────
@@ -112,12 +114,12 @@ export class AutoStartManager extends Service {
 
 export interface WebhookConfig {
   port: number
-  secret?: string | undefined
+  secret?: string
 }
 
 const WebhookConfigSchema: Schema<WebhookConfig> = Schema.object({
   port: Schema.number().default(9876),
-  secret: Schema.string().optional(),
+  secret: Schema.string(),
 })
 
 export class WebhookServer extends Service {

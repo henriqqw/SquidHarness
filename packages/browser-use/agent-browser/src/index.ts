@@ -60,7 +60,6 @@ class AgentBrowserSessionImpl implements AgentBrowserSession {
       kind: 'question',
       agentProfileId: this.agentId,
       sessionId: this.sessionId,
-      agentName: undefined,
       summary: reason === 'sign-in'
         ? 'Browser needs sign-in'
         : reason === 'captcha'

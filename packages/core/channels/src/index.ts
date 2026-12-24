@@ -11,13 +11,14 @@
 import { randomUUID } from 'node:crypto'
 import { Context, Service } from '@squidharness/cordis'
 import { brandString } from '@squidharness/squid-brand'
+import type { Branded } from '@squidharness/squid-brand'
 import type { AgentProfileId } from '@squidharness/squid-agent'
 import type { SessionId } from '@squidharness/squid-session'
 
-export type ChannelId = string & { readonly __brand: 'ChannelId' }
+export type ChannelId = Branded<'ChannelId'>
 function newChannelId(): ChannelId { return brandString<ChannelId>(randomUUID()) }
 
-export type TaskItemId = string & { readonly __brand: 'TaskItemId' }
+export type TaskItemId = Branded<'TaskItemId'>
 function newTaskItemId(): TaskItemId { return brandString<TaskItemId>(randomUUID()) }
 
 export type ChannelKind = 'slack' | 'github' | 'cli' | 'api' | 'schedule'

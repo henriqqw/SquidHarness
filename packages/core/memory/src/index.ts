@@ -10,10 +10,11 @@
 import { randomUUID } from 'node:crypto'
 import { Context, Service } from '@squidharness/cordis'
 import { brandString } from '@squidharness/squid-brand'
+import type { Branded } from '@squidharness/squid-brand'
 import type { AgentProfileId } from '@squidharness/squid-agent'
 import type { SessionId } from '@squidharness/squid-session'
 
-export type MemoryRecordId = string & { readonly __brand: 'MemoryRecordId' }
+export type MemoryRecordId = Branded<'MemoryRecordId'>
 function newMemoryRecordId(): MemoryRecordId { return brandString<MemoryRecordId>(randomUUID()) }
 
 export type MemoryScope = 'agent' | 'project' | 'user'

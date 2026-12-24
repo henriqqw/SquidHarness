@@ -35,6 +35,7 @@
     "@squidharness/cordis": "workspace:~",
     "@squidharness/squid-agent": "workspace:*",
     "@squidharness/squid-brand": "workspace:*",
-    "@squidharness/squid-event-queue": "workspace:*"
+    "@squidharness/squid-event-queue": "workspace:*",
+    "@squidharness/schemastery": "workspace:*"
   }
 }
