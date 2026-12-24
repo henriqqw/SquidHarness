@@ -467,6 +467,14 @@
     - id: acp-engine
       name: '@squidharness/squid-acp-engine'
 
+    # Long-term memory store with search, tools and context injection.
+    - id: memory
+      name: '@squidharness/squid-memory'
+
+    # BFF controller for the memory store.
+    - id: memory-controller
+      name: '@squidharness/squid-api-memory-controller'
+
     # Per-agent browser with persistent profiles and takeover protocol.
     - id: agent-browser
       name: '@squidharness/squid-agent-browser'

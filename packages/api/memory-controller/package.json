@@ -1,0 +1,39 @@
+{
+  "name": "@squidharness/squid-api-memory-controller",
+  "description": "BFF controller for the agent memory store: list, search, update and accept",
+  "version": "0.2.1-alpha.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/henriqqw/AnotherHarness.git",
+    "directory": "packages/api/memory-controller"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "squid": {
+    "category": "interface"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@squidharness/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@squidharness/cordis": "workspace:~",
+    "@squidharness/squid-memory": "workspace:*",
+    "@squidharness/squid-typert-protocol": "workspace:*"
+  }
+}
