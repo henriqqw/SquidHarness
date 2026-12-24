@@ -3094,6 +3094,9 @@ importers:
       '@squidharness/squid-workspace-changes':
         specifier: workspace:*
         version: link:../../deliverables/workspace-changes
+      '@squidharness/squid-worktree-tasks':
+        specifier: workspace:*
+        version: link:../../core/worktree-tasks
       '@squidharness/squid-wsl':
         specifier: workspace:*
         version: link:../../wsl/wsl
@@ -7997,6 +8000,18 @@ importers:
       '@squidharness/squid-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/core/worktree-tasks:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-channels':
+        specifier: workspace:*
+        version: link:../channels
 
   packages/credentials/authorization:
     devDependencies:

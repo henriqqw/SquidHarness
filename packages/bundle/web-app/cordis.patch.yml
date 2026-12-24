@@ -479,6 +479,10 @@
     - id: memory-review
       name: '@squidharness/squid-memory-review'
 
+    # Git worktree isolation per task with merge steps and build recipes.
+    - id: worktree-tasks
+      name: '@squidharness/squid-worktree-tasks'
+
     # Typed channels, message routing and task board.
     - id: channels
       name: '@squidharness/squid-channels'
