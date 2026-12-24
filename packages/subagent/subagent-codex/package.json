@@ -46,6 +46,7 @@
   },
   "dependencies": {
     "@squidharness/squid-brand": "workspace:*",
+    "@squidharness/squid-codex-protocol": "workspace:*",
     "@squidharness/squid-sdk-protocol": "workspace:*",
     "@squidharness/schemastery": "workspace:~",
     "@openai/codex": "0.153.4",

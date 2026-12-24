@@ -1,0 +1,58 @@
+{
+  "name": "@squidharness/squid-codex-engine",
+  "description": "Codex engine: maps the Codex app-server protocol to the SQUID AgentEngine interface",
+  "version": "0.2.1-alpha.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/henriqqw/AnotherHarness.git",
+    "directory": "packages/engine/codex"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown"
+  },
+  "squid": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "license": "MIT",
+  "peerDependencies": {
+    "@squidharness/cordis": "workspace:~",
+    "@squidharness/squid-agent": "workspace:*",
+    "@squidharness/squid-llm": "workspace:*",
+    "@squidharness/squid-session": "workspace:*",
+    "@squidharness/squid-subprocess": "workspace:*"
+  },
+  "dependencies": {
+    "@squidharness/squid-codex-protocol": "workspace:*",
+    "@squidharness/squid-loopback-mcp": "workspace:*",
+    "@squidharness/squid-sdk-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@squidharness/cordis": "workspace:~",
+    "@squidharness/squid-agent": "workspace:*",
+    "@squidharness/squid-llm": "workspace:*",
+    "@squidharness/squid-session": "workspace:*",
+    "@squidharness/squid-subprocess": "workspace:*",
+    "@squidharness/squid-tools": "workspace:*"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "lib/index.js",
+    "lib/types/**/*.d.ts"
+  ]
+}

@@ -15,18 +15,32 @@ import type { SessionEvent, SessionId, SessionLogOffset } from '@squidharness/sq
 import { installTurnArchiveAdmission } from './archive-admission.ts'
 import type { Agent } from './types.ts'
 import type { AgentOptions, SessionStartSource } from './runtime-types.ts'
+import { DEFAULT_ENGINE_ID } from './engine.ts'
+import type { EngineCapabilities, EngineId } from './engine.ts'
+import type { AgentProfileStore } from './profile-store.ts'
+import type { AttentionRegistry } from './attention.ts'
 
 export * from './runtime-types.ts'
 export * from './types.ts'
 export type * from './projection.ts'
 export * from './consumed-work.ts'
 export * from './model-selection.ts'
+export * from './engine.ts'
+export * from './profile-types.ts'
+export * from './templates.ts'
+export * from './access-level.ts'
+export { MemoryAgentProfileStore, formatProfileInstructions } from './profile-store.ts'
+export type { AgentProfileStore, ResolvedAgentComposition } from './profile-store.ts'
+export { AttentionRegistry } from './attention.ts'
+export type { AttentionItem, AttentionItemKind } from './attention.ts'
 export { agentCarrier, agentEvents, assembleContextFor, emitAgentEvent } from './dispatch.ts'
 export type { AgentEventDispatch, AgentSubjectEvent } from './dispatch.ts'
 
 declare module '@squidharness/cordis' {
   interface Context {
     agents: AgentRegistry
+    agentProfiles: AgentProfileStore
+    attention: AttentionRegistry
   }
 }
 
@@ -63,6 +77,8 @@ export type AgentSetup = (
 export interface CreateAgentOptions {
   /** The live agent/session identity. */
   readonly sessionId: SessionId
+  /** Engine to use; defaults to `ctx.agents.engines.defaultId` (`'squid'`). */
+  readonly engine?: EngineId
   /** Live parent Agent for runtime ownership; omit for a root Agent. */
   readonly parentAgent?: Agent
   /**
@@ -83,6 +99,7 @@ export interface CreateAgentOptions {
     readonly origin?: 'subagent'
     readonly delegationDepth?: number
     readonly agentPreset?: string
+    readonly agentProfile?: string
   }
   /** Exact fork-inherited prefix length when the session metadata sets `isSeeded`. */
   readonly inheritedEventCount?: SessionLogOffset
@@ -125,6 +142,8 @@ export interface CreateAgentOptions {
 export interface ResumeAgentOptions {
   /** The persisted session id to load and use as the live agent/session identity. */
   readonly resumeSessionId: SessionId
+  /** Engine to route to; defaults to `ctx.agents.engines.defaultId` (`'squid'`). */
+  readonly engine?: EngineId
   /** Live parent Agent for runtime ownership; omit for a root Agent. */
   readonly parentAgent?: Agent
   /** Per-agent options (model, …). */
@@ -163,10 +182,38 @@ export interface AgentHandle {
 }
 
 /**
+ * A named agent driver with its own create, resume and capability flags.
+ * The `squid` engine is the built-in loop; external engines (Codex, Claude
+ * Code, ACP programs) are added by later specs.
+ */
+export interface EngineProbeResult {
+  readonly status: 'ready' | 'not-installed' | 'needs-key' | 'error'
+  readonly version?: string | undefined
+  readonly message?: string | undefined
+}
+
+export interface AgentEngine {
+  readonly id: EngineId
+  readonly capabilities: EngineCapabilities
+  createAgent(ownerCtx: Context, options: CreateAgentOptions): Promise<AgentHandle>
+  resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle>
+  probe?(): Promise<EngineProbeResult>
+}
+
+export interface AgentEngineRegistry {
+  register(engine: AgentEngine): () => void
+  get(id: EngineId): AgentEngine | undefined
+  list(): EngineId[]
+  probe(id: EngineId): Promise<EngineProbeResult>
+  readonly defaultId: EngineId
+}
+
+/**
  * The agent-creation factory the loop implementation provides to the registry
  * via {@link AgentRegistry.setFactory}. Kept on the `squid-agent` interface so
  * consumers (e.g. the ACP bridge) program against `ctx.agents` without
  * depending on the concrete `squid-agent-loop` package.
+ * @deprecated Use {@link AgentEngine} and `ctx.agents.engines.register()` instead.
  */
 export interface AgentFactory {
   /**
@@ -202,10 +249,40 @@ export interface AgentFactory {
   resume(ownerCtx: Context, options: ResumeAgentOptions): Promise<AgentHandle>
 }
 
-/** Thrown when create/resume is called before an agent factory is registered. */
-const NO_FACTORY_MESSAGE = 'no agent factory registered (load an agent-loop plugin)'
 const NO_INITIATOR_MESSAGE = 'no initiating agent is active'
 const DISPOSED_INITIATOR_MESSAGE = 'agent initiator scope is disposed'
+
+class EngineRegistryImpl implements AgentEngineRegistry {
+  private readonly store = new Map<EngineId, AgentEngine>()
+  readonly defaultId: EngineId = DEFAULT_ENGINE_ID
+
+  register(engine: AgentEngine): () => void {
+    if (this.store.has(engine.id)) throw new Error(`engine "${engine.id}" is already registered`)
+    this.store.set(engine.id, engine)
+    return () => { this.store.delete(engine.id) }
+  }
+
+  get(id: EngineId): AgentEngine | undefined {
+    return this.store.get(id)
+  }
+
+  list(): EngineId[] {
+    return [...this.store.keys()]
+  }
+
+  async probe(id: EngineId): Promise<EngineProbeResult> {
+    const engine = this.store.get(id)
+    if (engine === undefined) return { status: 'not-installed', message: `engine "${id}" is not registered` }
+    if (engine.probe !== undefined) return engine.probe()
+    return { status: 'ready' }
+  }
+
+  require(id: EngineId): AgentEngine {
+    const engine = this.store.get(id)
+    if (engine === undefined) throw new Error(`engine "${id}" is not registered`)
+    return engine
+  }
+}
 
 /** All mutable lifecycle state for one exact registry entry. */
 interface AgentEntry {
@@ -245,6 +322,7 @@ interface FactorySlot {
 export class AgentRegistry extends Service {
   private store = new Map<SessionId, AgentEntry>()
   private factory: FactorySlot | undefined
+  readonly engines: AgentEngineRegistry = new EngineRegistryImpl()
   private readonly initiators = new AsyncLocalStorage<Agent | undefined>()
   private readonly initiatorRuns = new AsyncLocalStorage<InitiatorRun>()
   private initiatorState: 'active' | 'closing' | 'disposed' = 'active'
@@ -350,6 +428,7 @@ export class AgentRegistry extends Service {
    * context so ownership follows the caller without stacking proxy layers.
    * Throws if a factory is already registered. Returns the disposer; on
    * dispose the factory slot is cleared.
+   * @deprecated Use `ctx.agents.engines.register()` with an {@link AgentEngine} instead.
    * @param factory - the loop-owned factory {@link create}/{@link resume} delegate to.
    * @returns the disposer that clears the factory slot. The exact
    *   Cordis effect disposer (single-shot): composite (generator) effects may
@@ -373,16 +452,32 @@ export class AgentRegistry extends Service {
     return dispose
   }
 
-  /** Return the active creation factory. */
-  private requireFactory(): FactorySlot {
-    if (this.factory === undefined) throw new Error(NO_FACTORY_MESSAGE)
-    return this.factory
+  /**
+   * Resolve the engine for a create or resume call. Checks the engine registry
+   * first; falls back to the legacy factory slot wrapped as the default engine.
+   */
+  private resolveEngine(engineId: EngineId | undefined): AgentEngine {
+    const id = engineId ?? this.engines.defaultId
+    const engine = this.engines.get(id)
+    if (engine !== undefined) return engine
+    // Legacy path: when no engine is registered but the old factory slot is
+    // set and the caller asked for the default engine, wrap the factory.
+    if (id === this.engines.defaultId && this.factory !== undefined) {
+      const { target } = this.factory
+      return {
+        id,
+        capabilities: { steer: true, images: true, fork: true, compaction: true, usage: true, models: true, streaming: true },
+        createAgent: target.createAgent.bind(target),
+        resume: target.resume.bind(target),
+      }
+    }
+    throw new Error(`engine "${id}" is not registered`)
   }
 
   /**
-   * Create and publish a new agent through the registered factory.
+   * Create and publish a new agent through the resolved engine.
    * Distinct from {@link register} (which records an already-constructed
-   * agent): this constructs the agent and its session. Rejects if no factory is
+   * agent): this constructs the agent and its session. Rejects if no engine is
    * registered or creation/setup fails. The resolved {@link AgentHandle} lets
    * the owner tear down exactly this agent.
    * @param options - shared identity, optional live parent, session seed/metadata, and agent options.
@@ -390,29 +485,25 @@ export class AgentRegistry extends Service {
    */
   async create(options: CreateAgentOptions): Promise<AgentHandle> {
     const ownerCtx = this.ctx
-    // Re-trace a Service-backed factory through the accessing context
-    // explicitly. This preserves AgentLoop's dependency origin while binding
-    // its effects to ownerCtx; plain factories receive ownerCtx as an explicit
-    // capability and need no Cordis tracker magic.
-    const { target } = this.requireFactory()
-    const receiver = getTraceable(ownerCtx, target)
+    const engine = this.resolveEngine(options.engine)
+    const receiver = getTraceable(ownerCtx, engine)
     // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply intentionally supplies the caller-traced receiver
-    return Reflect.apply(target.createAgent, receiver, [ownerCtx, options])
+    return Reflect.apply(engine.createAgent, receiver, [ownerCtx, options])
   }
 
   /**
-   * Load a persisted session and resume an agent on it through the registered
-   * factory. Rejects if no factory is registered; the factory rejects if
+   * Load a persisted session and resume an agent on it through the resolved
+   * engine. Rejects if no engine is registered; the engine rejects if
    * session persistence is not configured or persistence/setup fails.
    * @param options - persisted identity, optional live parent, configuration, and setup.
    * @returns the handle after setup, rollback-covered publication, and loop start complete.
    */
   async resume(options: ResumeAgentOptions): Promise<AgentHandle> {
     const ownerCtx = this.ctx
-    const { target } = this.requireFactory()
-    const receiver = getTraceable(ownerCtx, target)
+    const engine = this.resolveEngine(options.engine)
+    const receiver = getTraceable(ownerCtx, engine)
     // oxlint-disable-next-line typescript/unbound-method -- Reflect.apply intentionally supplies the caller-traced receiver
-    return Reflect.apply(target.resume, receiver, [ownerCtx, options])
+    return Reflect.apply(engine.resume, receiver, [ownerCtx, options])
   }
 
   /**
@@ -597,6 +688,35 @@ export class AgentRegistry extends Service {
     return [...this.store.values()]
       .filter(entry => entry.owner === undefined)
       .map(entry => entry.agent)
+  }
+
+  private halted = false
+
+  /** Whether new agent creation/resume is blocked by a Stop all action. */
+  get isHalted(): boolean { return this.halted }
+
+  /**
+   * Cancel every live agent and block new creation/resume until
+   * {@link resumeAll} is called.
+   */
+  stopAll(): { stopped: SessionId[]; failed: SessionId[] } {
+    const stopped: SessionId[] = []
+    const failed: SessionId[] = []
+    for (const [id, entry] of this.store) {
+      try {
+        entry.agent.cancel({ kind: 'user' }, { keepInbox: true })
+        stopped.push(id)
+      } catch {
+        failed.push(id)
+      }
+    }
+    this.halted = true
+    return { stopped, failed }
+  }
+
+  /** Clear the halted flag so agents can be created and resumed again. */
+  resumeAll(): void {
+    this.halted = false
   }
 
   /** Reject new initiator boundaries while inherited continuations drain. */

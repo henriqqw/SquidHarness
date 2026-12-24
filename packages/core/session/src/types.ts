@@ -128,6 +128,31 @@ export interface SessionHeader {
    * would replay history the model can no longer act on.
    */
   readonly agentPreset?: string
+  /**
+   * The engine that drives this session's agent. Absent in pre-migration
+   * sessions, which default to `'squid'` on resume.
+   */
+  readonly engine?: string
+  /**
+   * The agent profile this session was created from. Metadata only: the
+   * session's composition is frozen in its preset binding and permission events.
+   */
+  readonly agentProfile?: string
+  /**
+   * Codex app-server thread id, written at thread creation and read at resume.
+   * Present only for sessions driven by the Codex engine.
+   */
+  readonly codexThreadId?: string
+  /**
+   * Claude Code Agent SDK session id, written at session creation and read
+   * at resume. Present only for sessions driven by the Claude Code engine.
+   */
+  readonly claudeCodeSessionId?: string
+  /**
+   * ACP session id assigned by the child agent, written at session creation
+   * and read at resume. Present only for sessions driven by the ACP engine.
+   */
+  readonly acpSessionId?: string
 }
 
 /**
@@ -156,6 +181,8 @@ export interface CreateSessionOptions {
     readonly origin?: 'subagent'
     readonly delegationDepth?: number
     readonly agentPreset?: string
+    readonly engine?: string
+    readonly agentProfile?: string
   }
 }
 

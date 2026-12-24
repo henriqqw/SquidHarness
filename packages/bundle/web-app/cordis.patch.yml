@@ -198,6 +198,10 @@
     - id: settings-controller
       name: '@squidharness/squid-api-settings-controller'
 
+    # Connections controller: engine probes and MCP server management.
+    - id: connections-controller
+      name: '@squidharness/squid-api-connections-controller'
+
     # The GitHub connector: signs the GitHub CLI (gh) in and out for the agent
     # over the githubConnector Remote; the token stays in gh's own store. The
     # state file marks a connected account, which offers the bundled github skill.
@@ -451,6 +455,72 @@
     - id: ui-jobs
       name: '@squidharness/squid-client-ui-jobs'
 
+    # Codex engine: maps the Codex app-server protocol to AgentEngine.
+    - id: codex-engine
+      name: '@squidharness/squid-codex-engine'
+
+    # Claude Code engine: maps the Agent SDK to AgentEngine.
+    - id: claude-code-engine
+      name: '@squidharness/squid-claude-code-engine'
+
+    # ACP engine: maps the Agent Client Protocol to AgentEngine.
+    - id: acp-engine
+      name: '@squidharness/squid-acp-engine'
+
+    # Long-term memory store with search, tools and context injection.
+    - id: memory
+      name: '@squidharness/squid-memory'
+
+    # BFF controller for the memory store.
+    - id: memory-controller
+      name: '@squidharness/squid-api-memory-controller'
+
+    # Post-session conversation review for memory extraction.
+    - id: memory-review
+      name: '@squidharness/squid-memory-review'
+
+    # System tray, auto-start, webhook server and GitHub triggers.
+    - id: triggers
+      name: '@squidharness/squid-triggers'
+
+    # Persistent workflow engine with file-based checkpoints.
+    - id: workflow-persist
+      name: '@squidharness/squid-workflow-persist'
+
+    # Durable event queue with topic-based pub/sub and routine scheduling.
+    - id: event-queue
+      name: '@squidharness/squid-event-queue'
+
+    # Git worktree isolation per task with merge steps and build recipes.
+    - id: worktree-tasks
+      name: '@squidharness/squid-worktree-tasks'
+
+    # Typed channels, message routing and task board.
+    - id: channels
+      name: '@squidharness/squid-channels'
+
+    # Per-agent browser with persistent profiles and takeover protocol.
+    - id: agent-browser
+      name: '@squidharness/squid-agent-browser'
+
+    # WSL environment: connection, filesystem, subprocess and sandbox inside a WSL distribution.
+    - id: wsl
+      name: '@squidharness/squid-wsl'
+    - id: fs-wsl
+      name: '@squidharness/squid-fs-wsl'
+    - id: subprocess-wsl
+      name: '@squidharness/squid-subprocess-wsl'
+    - id: sandbox-wsl
+      name: '@squidharness/squid-sandbox-wsl'
+
+    # Inbox sidebar panel: attention items and Stop all agents.
+    - id: ui-inbox
+      name: '@squidharness/squid-client-ui-inbox'
+
+    # Agent profiles sidebar panel, creation flow and agent page.
+    - id: ui-agents
+      name: '@squidharness/squid-client-ui-agents'
+
     # Task management and Session reminder catalog over the Host Schedule
     # service mounted above.
     - id: ui-schedule
@@ -510,6 +580,10 @@
     # also listed as the GitHub entry of the Plugins page.
     - id: ui-settings-connectors
       name: '@squidharness/squid-client-ui-settings-connectors'
+
+    # Settings → Connections: engine programs, MCP servers overview.
+    - id: ui-settings-connections-v2
+      name: '@squidharness/squid-client-ui-settings-connections-v2'
 
     # Settings → Usage: local token totals over the Host usage Remote.
     - id: ui-settings-usage

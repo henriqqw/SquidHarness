@@ -303,7 +303,7 @@ describe('AgentRegistry factory seam', () => {
   it('requires a factory and delegates through the calling context', async () => {
     const ctx = new Context()
     await ctx.plugin(AgentRegistry)
-    await expect(ctx.agents.create({ sessionId: SessionId('s') })).rejects.toThrow(/no agent factory/)
+    await expect(ctx.agents.create({ sessionId: SessionId('s') })).rejects.toThrow(/is not registered/)
     const { factory, calls } = stubFactory()
     ctx.agents.setFactory(factory)
 
@@ -342,7 +342,7 @@ describe('AgentRegistry factory seam', () => {
     }, { inject: ['agents'] }))
     await expect(ctx.agents.create({ sessionId: SessionId('before-s') })).resolves.toBeDefined()
     await owner.dispose()
-    await expect(ctx.agents.create({ sessionId: SessionId('after-s') })).rejects.toThrow(/no agent factory/)
+    await expect(ctx.agents.create({ sessionId: SessionId('after-s') })).rejects.toThrow(/is not registered/)
   })
 
   it('canonicalizes an already traced Service before tracing it for the caller', async () => {

@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "1.4.0",
+    "@squidharness/squid-acp-protocol": "workspace:*",
     "@squidharness/squid-brand": "workspace:*",
     "@squidharness/schemastery": "workspace:~"
   },

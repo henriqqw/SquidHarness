@@ -528,6 +528,23 @@
     { "path": "./packages/lsp/tool-lsp" },
     { "path": "./apps/cli" },
     { "path": "./apps/desktop-host" },
-    { "path": "./apps/desktop/tsconfig.host.json" }
+    { "path": "./apps/desktop/tsconfig.host.json" },
+    { "path": "./packages/engine/codex" },
+    { "path": "./packages/engine/claude-code" },
+    { "path": "./packages/engine/acp" },
+    { "path": "./packages/api/connections-controller" },
+    { "path": "./packages/api/memory-controller" },
+    { "path": "./packages/wsl/wsl" },
+    { "path": "./packages/wsl/fs-wsl" },
+    { "path": "./packages/wsl/subprocess-wsl" },
+    { "path": "./packages/wsl/sandbox-wsl" },
+    { "path": "./packages/browser-use/agent-browser" },
+    { "path": "./packages/core/memory" },
+    { "path": "./packages/core/memory-review" },
+    { "path": "./packages/core/channels" },
+    { "path": "./packages/core/worktree-tasks" },
+    { "path": "./packages/core/event-queue" },
+    { "path": "./packages/core/workflow-persist" },
+    { "path": "./packages/core/triggers" }
   ]
 }

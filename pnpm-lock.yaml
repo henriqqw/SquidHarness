@@ -1194,6 +1194,18 @@ importers:
         specifier: workspace:*
         version: link:../../typert/protocol
 
+  packages/api/connections-controller:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+
   packages/api/gateway:
     dependencies:
       '@squidharness/schemastery':
@@ -1307,6 +1319,18 @@ importers:
       '@squidharness/squid-typert-registry':
         specifier: workspace:*
         version: link:../../typert/registry
+
+  packages/api/memory-controller:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-memory':
+        specifier: workspace:*
+        version: link:../../core/memory
+      '@squidharness/squid-typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
 
   packages/api/remotes:
     dependencies:
@@ -2118,6 +2142,18 @@ importers:
         specifier: ^4.0.3
         version: 4.0.3
 
+  packages/browser-use/agent-browser:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+
   packages/browser-use/browser-use:
     devDependencies:
       '@squidharness/cordis':
@@ -2602,6 +2638,12 @@ importers:
       '@squidharness/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
+      '@squidharness/squid-acp-engine':
+        specifier: workspace:*
+        version: link:../../engine/acp
+      '@squidharness/squid-agent-browser':
+        specifier: workspace:*
+        version: link:../../browser-use/agent-browser
       '@squidharness/squid-agent-instructions':
         specifier: workspace:*
         version: link:../../context/agent-instructions
@@ -2617,12 +2659,18 @@ importers:
       '@squidharness/squid-api-account-controller':
         specifier: workspace:*
         version: link:../../api/account-controller
+      '@squidharness/squid-api-connections-controller':
+        specifier: workspace:*
+        version: link:../../api/connections-controller
       '@squidharness/squid-api-github-connector':
         specifier: workspace:*
         version: link:../../api/github-connector
       '@squidharness/squid-api-job-controller':
         specifier: workspace:*
         version: link:../../api/job-controller
+      '@squidharness/squid-api-memory-controller':
+        specifier: workspace:*
+        version: link:../../api/memory-controller
       '@squidharness/squid-api-remotes':
         specifier: workspace:*
         version: link:../../api/remotes
@@ -2647,6 +2695,12 @@ importers:
       '@squidharness/squid-app-boot':
         specifier: workspace:*
         version: link:../../boot/app-boot
+      '@squidharness/squid-channels':
+        specifier: workspace:*
+        version: link:../../core/channels
+      '@squidharness/squid-claude-code-engine':
+        specifier: workspace:*
+        version: link:../../engine/claude-code
       '@squidharness/squid-client-connection':
         specifier: workspace:*
         version: link:../../client/connection
@@ -2671,6 +2725,9 @@ importers:
       '@squidharness/squid-client-ui-agent-preset':
         specifier: workspace:*
         version: link:../../client/ui-agent-preset
+      '@squidharness/squid-client-ui-agents':
+        specifier: workspace:*
+        version: link:../../client/ui-agents
       '@squidharness/squid-client-ui-approval':
         specifier: workspace:*
         version: link:../../client/ui-approval
@@ -2707,6 +2764,9 @@ importers:
       '@squidharness/squid-client-ui-goal':
         specifier: workspace:*
         version: link:../../client/ui-goal
+      '@squidharness/squid-client-ui-inbox':
+        specifier: workspace:*
+        version: link:../../client/ui-inbox
       '@squidharness/squid-client-ui-input-trigger':
         specifier: workspace:*
         version: link:../../client/ui-input-trigger
@@ -2758,6 +2818,9 @@ importers:
       '@squidharness/squid-client-ui-settings-agent-loop':
         specifier: workspace:*
         version: link:../../client/ui-settings-agent-loop
+      '@squidharness/squid-client-ui-settings-connections-v2':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-connections-v2
       '@squidharness/squid-client-ui-settings-connectors':
         specifier: workspace:*
         version: link:../../client/ui-settings-connectors
@@ -2839,6 +2902,9 @@ importers:
       '@squidharness/squid-cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
+      '@squidharness/squid-codex-engine':
+        specifier: workspace:*
+        version: link:../../engine/codex
       '@squidharness/squid-command-compact':
         specifier: workspace:*
         version: link:../../compaction/command-compact
@@ -2857,12 +2923,18 @@ importers:
       '@squidharness/squid-cordis-host-runner':
         specifier: workspace:*
         version: link:../../extensions/cordis-host-runner
+      '@squidharness/squid-event-queue':
+        specifier: workspace:*
+        version: link:../../core/event-queue
       '@squidharness/squid-file-reference':
         specifier: workspace:*
         version: link:../../context/file-reference
       '@squidharness/squid-file-reference-local':
         specifier: workspace:*
         version: link:../../context/file-reference-local
+      '@squidharness/squid-fs-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/fs-wsl
       '@squidharness/squid-host-directory-picker-auto':
         specifier: workspace:*
         version: link:../../host/directory-picker-auto
@@ -2896,6 +2968,12 @@ importers:
       '@squidharness/squid-mcp-client':
         specifier: workspace:*
         version: link:../../mcp/mcp-client
+      '@squidharness/squid-memory':
+        specifier: workspace:*
+        version: link:../../core/memory
+      '@squidharness/squid-memory-review':
+        specifier: workspace:*
+        version: link:../../core/memory-review
       '@squidharness/squid-message-feedback':
         specifier: workspace:*
         version: link:../../feedback/message-feedback
@@ -2911,6 +2989,9 @@ importers:
       '@squidharness/squid-plugin-manager':
         specifier: workspace:*
         version: link:../../boot/plugin-manager
+      '@squidharness/squid-sandbox-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/sandbox-wsl
       '@squidharness/squid-schedule':
         specifier: workspace:*
         version: link:../../schedule/schedule
@@ -2938,6 +3019,9 @@ importers:
       '@squidharness/squid-subprocess':
         specifier: workspace:*
         version: link:../../subprocess/subprocess
+      '@squidharness/squid-subprocess-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/subprocess-wsl
       '@squidharness/squid-terminal':
         specifier: workspace:*
         version: link:../../terminal/terminal
@@ -3001,9 +3085,15 @@ importers:
       '@squidharness/squid-tool-workflow':
         specifier: workspace:*
         version: link:../../workflow/tool-workflow
+      '@squidharness/squid-triggers':
+        specifier: workspace:*
+        version: link:../../core/triggers
       '@squidharness/squid-web-frontend':
         specifier: workspace:*
         version: link:../../../apps/web
+      '@squidharness/squid-workflow-persist':
+        specifier: workspace:*
+        version: link:../../core/workflow-persist
       '@squidharness/squid-workflow-ptc':
         specifier: workspace:*
         version: link:../../workflow/workflow-ptc
@@ -3013,6 +3103,12 @@ importers:
       '@squidharness/squid-workspace-changes':
         specifier: workspace:*
         version: link:../../deliverables/workspace-changes
+      '@squidharness/squid-worktree-tasks':
+        specifier: workspace:*
+        version: link:../../core/worktree-tasks
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../../wsl/wsl
       commander:
         specifier: ^15.0.0
         version: 15.0.0
@@ -3389,6 +3485,51 @@ importers:
       react:
         specifier: ^18.2.0
         version: 18.3.1
+
+  packages/client/ui-agents:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@squidharness/squid-client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@squidharness/squid-client-ui-layout':
+        specifier: workspace:*
+        version: link:../ui-layout
+      '@squidharness/squid-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@squidharness/squid-client-ui-sidebar':
+        specifier: workspace:*
+        version: link:../ui-sidebar
+      '@squidharness/squid-client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@squidharness/squid-client-ui-workspace':
+        specifier: workspace:*
+        version: link:../ui-workspace
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.31
+      '@types/react-dom':
+        specifier: ~18.3.0
+        version: 18.3.7(@types/react@18.3.31)
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
 
   packages/client/ui-approval:
     devDependencies:
@@ -4259,6 +4400,48 @@ importers:
       '@types/react':
         specifier: ~18.3.1
         version: 18.3.31
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
+  packages/client/ui-inbox:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@squidharness/squid-client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@squidharness/squid-client-ui-layout':
+        specifier: workspace:*
+        version: link:../ui-layout
+      '@squidharness/squid-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@squidharness/squid-client-ui-sidebar':
+        specifier: workspace:*
+        version: link:../ui-sidebar
+      '@squidharness/squid-client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.31
+      '@types/react-dom':
+        specifier: ~18.3.0
+        version: 18.3.7(@types/react@18.3.31)
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -5309,6 +5492,36 @@ importers:
       '@squidharness/squid-client-ui-plugin-manager':
         specifier: workspace:*
         version: link:../ui-plugin-manager
+      '@squidharness/squid-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@squidharness/squid-client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@squidharness/squid-client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@squidharness/squid-client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.31
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+
+  packages/client/ui-settings-connections-v2:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@squidharness/squid-client-locale':
+        specifier: workspace:*
+        version: link:../locale
       '@squidharness/squid-client-ui-primitives':
         specifier: workspace:*
         version: link:../ui-primitives
@@ -7650,6 +7863,69 @@ importers:
         specifier: workspace:*
         version: link:../tools
 
+  packages/core/channels:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../session
+
+  packages/core/event-queue:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+
+  packages/core/memory:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../session
+
+  packages/core/memory-review:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-memory':
+        specifier: workspace:*
+        version: link:../memory
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../session
+
   packages/core/scope:
     devDependencies:
       '@squidharness/cordis':
@@ -7748,6 +8024,48 @@ importers:
       '@squidharness/squid-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/core/triggers:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-event-queue':
+        specifier: workspace:*
+        version: link:../event-queue
+
+  packages/core/workflow-persist:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+
+  packages/core/worktree-tasks:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-channels':
+        specifier: workspace:*
+        version: link:../channels
 
   packages/credentials/authorization:
     devDependencies:
@@ -7992,6 +8310,107 @@ importers:
       '@squidharness/squid-session':
         specifier: workspace:*
         version: link:../../core/session
+
+  packages/engine/acp:
+    dependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.4.0
+        version: 1.4.0(zod@4.4.3)
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-acp-protocol':
+        specifier: workspace:*
+        version: link:../../subagent/acp-protocol
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-loopback-mcp':
+        specifier: workspace:*
+        version: link:../loopback-mcp
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+
+  packages/engine/claude-code:
+    dependencies:
+      '@anthropic-ai/claude-agent-sdk':
+        specifier: 0.3.263
+        version: 0.3.263(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)
+      '@squidharness/squid-claude-code-protocol':
+        specifier: workspace:*
+        version: link:../../subagent/claude-code-protocol
+      '@squidharness/squid-loopback-mcp':
+        specifier: workspace:*
+        version: link:../loopback-mcp
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+
+  packages/engine/codex:
+    dependencies:
+      '@squidharness/squid-codex-protocol':
+        specifier: workspace:*
+        version: link:../../subagent/codex-protocol
+      '@squidharness/squid-loopback-mcp':
+        specifier: workspace:*
+        version: link:../loopback-mcp
+      '@squidharness/squid-sdk-protocol':
+        specifier: workspace:*
+        version: link:../../sdk/protocol
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+
+  packages/engine/loopback-mcp:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-sdk-protocol':
+        specifier: workspace:*
+        version: link:../../sdk/protocol
+      '@squidharness/squid-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/experimental/agent-team:
     dependencies:
@@ -14345,6 +14764,43 @@ importers:
         specifier: workspace:*
         version: link:../storage
 
+  packages/subagent/acp-protocol:
+    dependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.4.0
+        version: 1.4.0(zod@4.4.3)
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+
+  packages/subagent/claude-code-protocol:
+    dependencies:
+      '@anthropic-ai/claude-agent-sdk':
+        specifier: 0.3.263
+        version: 0.3.263(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+
+  packages/subagent/codex-protocol:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-sdk-protocol':
+        specifier: workspace:*
+        version: link:../../sdk/protocol
+      '@squidharness/squid-subagent':
+        specifier: workspace:*
+        version: link:../subagent
+
   packages/subagent/subagent:
     dependencies:
       '@squidharness/schemastery':
@@ -14453,6 +14909,9 @@ importers:
       '@squidharness/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
+      '@squidharness/squid-acp-protocol':
+        specifier: workspace:*
+        version: link:../acp-protocol
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand
@@ -14520,6 +14979,9 @@ importers:
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@squidharness/squid-claude-code-protocol':
+        specifier: workspace:*
+        version: link:../claude-code-protocol
       '@squidharness/squid-tool-subagent':
         specifier: workspace:*
         version: link:../tool-subagent
@@ -14590,6 +15052,9 @@ importers:
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@squidharness/squid-codex-protocol':
+        specifier: workspace:*
+        version: link:../codex-protocol
       '@squidharness/squid-sdk-protocol':
         specifier: workspace:*
         version: link:../../sdk/protocol
@@ -15982,6 +16447,57 @@ importers:
       '@squidharness/squid-typert-protocol':
         specifier: workspace:*
         version: link:../../typert/protocol
+
+  packages/wsl/fs-wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-fs':
+        specifier: workspace:*
+        version: link:../../fs/fs
+      '@squidharness/squid-sandbox':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox
+      '@squidharness/squid-sandbox-policy':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-policy
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../wsl
+
+  packages/wsl/sandbox-wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-sandbox':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../wsl
+
+  packages/wsl/subprocess-wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-wsl':
+        specifier: workspace:*
+        version: link:../wsl
+
+  packages/wsl/wsl:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
 
   python/sdk-runtime:
     dependencies:
@@ -24501,6 +25017,21 @@ snapshots:
 
   '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.263':
     optional: true
+
+  '@anthropic-ai/claude-agent-sdk@0.3.263(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)':
+    dependencies:
+      '@anthropic-ai/sdk': 0.129.0(zod@4.4.3)
+      '@modelcontextprotocol/sdk': 1.31.0(supports-color@9.4.0)(zod@4.4.3)
+      zod: 4.4.3
+    optionalDependencies:
+      '@anthropic-ai/claude-agent-sdk-darwin-arm64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-darwin-x64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-arm64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-arm64-musl': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-x64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-x64-musl': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-win32-arm64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-win32-x64': 0.3.263
 
   '@anthropic-ai/claude-agent-sdk@0.3.263(@anthropic-ai/sdk@0.93.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)':
     dependencies:
