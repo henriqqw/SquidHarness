@@ -69,6 +69,7 @@
     "@squidharness/squid-api-memory-controller": "workspace:*",
     "@squidharness/squid-memory": "workspace:*",
     "@squidharness/squid-channels": "workspace:*",
+    "@squidharness/squid-event-queue": "workspace:*",
     "@squidharness/squid-worktree-tasks": "workspace:*",
     "@squidharness/squid-memory-review": "workspace:*",
     "@squidharness/squid-wsl": "workspace:*",

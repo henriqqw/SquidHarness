@@ -479,6 +479,10 @@
     - id: memory-review
       name: '@squidharness/squid-memory-review'
 
+    # Durable event queue with topic-based pub/sub and routine scheduling.
+    - id: event-queue
+      name: '@squidharness/squid-event-queue'
+
     # Git worktree isolation per task with merge steps and build recipes.
     - id: worktree-tasks
       name: '@squidharness/squid-worktree-tasks'
