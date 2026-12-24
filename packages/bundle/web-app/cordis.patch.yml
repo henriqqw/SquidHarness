@@ -479,6 +479,10 @@
     - id: memory-review
       name: '@squidharness/squid-memory-review'
 
+    # Persistent workflow engine with file-based checkpoints.
+    - id: workflow-persist
+      name: '@squidharness/squid-workflow-persist'
+
     # Durable event queue with topic-based pub/sub and routine scheduling.
     - id: event-queue
       name: '@squidharness/squid-event-queue'
