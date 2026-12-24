@@ -475,6 +475,10 @@
     - id: memory-controller
       name: '@squidharness/squid-api-memory-controller'
 
+    # Post-session conversation review for memory extraction.
+    - id: memory-review
+      name: '@squidharness/squid-memory-review'
+
     # Per-agent browser with persistent profiles and takeover protocol.
     - id: agent-browser
       name: '@squidharness/squid-agent-browser'

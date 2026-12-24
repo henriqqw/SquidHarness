@@ -2965,6 +2965,9 @@ importers:
       '@squidharness/squid-memory':
         specifier: workspace:*
         version: link:../../core/memory
+      '@squidharness/squid-memory-review':
+        specifier: workspace:*
+        version: link:../../core/memory-review
       '@squidharness/squid-message-feedback':
         specifier: workspace:*
         version: link:../../feedback/message-feedback
@@ -7856,6 +7859,24 @@ importers:
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../session
+
+  packages/core/memory-review:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../agent
+      '@squidharness/squid-brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@squidharness/squid-memory':
+        specifier: workspace:*
+        version: link:../memory
       '@squidharness/squid-session':
         specifier: workspace:*
         version: link:../session
