@@ -479,6 +479,10 @@
     - id: memory-review
       name: '@squidharness/squid-memory-review'
 
+    # System tray, auto-start, webhook server and GitHub triggers.
+    - id: triggers
+      name: '@squidharness/squid-triggers'
+
     # Persistent workflow engine with file-based checkpoints.
     - id: workflow-persist
       name: '@squidharness/squid-workflow-persist'
