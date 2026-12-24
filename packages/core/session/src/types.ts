@@ -148,6 +148,11 @@ export interface SessionHeader {
    * at resume. Present only for sessions driven by the Claude Code engine.
    */
   readonly claudeCodeSessionId?: string
+  /**
+   * ACP session id assigned by the child agent, written at session creation
+   * and read at resume. Present only for sessions driven by the ACP engine.
+   */
+  readonly acpSessionId?: string
 }
 
 /**

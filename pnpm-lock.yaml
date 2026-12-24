@@ -2602,6 +2602,9 @@ importers:
       '@squidharness/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
+      '@squidharness/squid-acp-engine':
+        specifier: workspace:*
+        version: link:../../engine/acp
       '@squidharness/squid-agent-instructions':
         specifier: workspace:*
         version: link:../../context/agent-instructions
@@ -8091,6 +8094,33 @@ importers:
       '@squidharness/squid-session':
         specifier: workspace:*
         version: link:../../core/session
+
+  packages/engine/acp:
+    dependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.4.0
+        version: 1.4.0(zod@4.4.3)
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-acp-protocol':
+        specifier: workspace:*
+        version: link:../../subagent/acp-protocol
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-loopback-mcp':
+        specifier: workspace:*
+        version: link:../loopback-mcp
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
 
   packages/engine/claude-code:
     dependencies:
@@ -14518,6 +14548,15 @@ importers:
         specifier: workspace:*
         version: link:../storage
 
+  packages/subagent/acp-protocol:
+    dependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.4.0
+        version: 1.4.0(zod@4.4.3)
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+
   packages/subagent/claude-code-protocol:
     dependencies:
       '@anthropic-ai/claude-agent-sdk':
@@ -14654,6 +14693,9 @@ importers:
       '@squidharness/schemastery':
         specifier: link:../../../vendor/schemastery
         version: link:../../../vendor/schemastery
+      '@squidharness/squid-acp-protocol':
+        specifier: workspace:*
+        version: link:../acp-protocol
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand

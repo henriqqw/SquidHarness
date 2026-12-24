@@ -459,6 +459,10 @@
     - id: claude-code-engine
       name: '@squidharness/squid-claude-code-engine'
 
+    # ACP engine: maps the Agent Client Protocol to AgentEngine.
+    - id: acp-engine
+      name: '@squidharness/squid-acp-engine'
+
     # Inbox sidebar panel: attention items and Stop all agents.
     - id: ui-inbox
       name: '@squidharness/squid-client-ui-inbox'

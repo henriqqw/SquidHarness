@@ -27,6 +27,9 @@
       "path": "../subagent"
     },
     {
+      "path": "../acp-protocol"
+    },
+    {
       "path": "../../subprocess/subprocess"
     },
     {
