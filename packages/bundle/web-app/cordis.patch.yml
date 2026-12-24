@@ -479,6 +479,10 @@
     - id: memory-review
       name: '@squidharness/squid-memory-review'
 
+    # Typed channels, message routing and task board.
+    - id: channels
+      name: '@squidharness/squid-channels'
+
     # Per-agent browser with persistent profiles and takeover protocol.
     - id: agent-browser
       name: '@squidharness/squid-agent-browser'

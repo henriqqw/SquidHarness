@@ -68,6 +68,7 @@
     "@squidharness/squid-agent-browser": "workspace:*",
     "@squidharness/squid-api-memory-controller": "workspace:*",
     "@squidharness/squid-memory": "workspace:*",
+    "@squidharness/squid-channels": "workspace:*",
     "@squidharness/squid-memory-review": "workspace:*",
     "@squidharness/squid-wsl": "workspace:*",
     "@squidharness/squid-fs-wsl": "workspace:*",
