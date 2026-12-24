@@ -455,6 +455,10 @@
     - id: codex-engine
       name: '@squidharness/squid-codex-engine'
 
+    # Claude Code engine: maps the Agent SDK to AgentEngine.
+    - id: claude-code-engine
+      name: '@squidharness/squid-claude-code-engine'
+
     # Inbox sidebar panel: attention items and Stop all agents.
     - id: ui-inbox
       name: '@squidharness/squid-client-ui-inbox'

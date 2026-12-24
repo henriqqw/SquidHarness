@@ -2647,6 +2647,9 @@ importers:
       '@squidharness/squid-app-boot':
         specifier: workspace:*
         version: link:../../boot/app-boot
+      '@squidharness/squid-claude-code-engine':
+        specifier: workspace:*
+        version: link:../../engine/claude-code
       '@squidharness/squid-client-connection':
         specifier: workspace:*
         version: link:../../client/connection
@@ -8088,6 +8091,37 @@ importers:
       '@squidharness/squid-session':
         specifier: workspace:*
         version: link:../../core/session
+
+  packages/engine/claude-code:
+    dependencies:
+      '@anthropic-ai/claude-agent-sdk':
+        specifier: 0.3.263
+        version: 0.3.263(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)
+      '@squidharness/squid-claude-code-protocol':
+        specifier: workspace:*
+        version: link:../../subagent/claude-code-protocol
+      '@squidharness/squid-loopback-mcp':
+        specifier: workspace:*
+        version: link:../loopback-mcp
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@squidharness/squid-session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-tools':
+        specifier: workspace:*
+        version: link:../../core/tools
 
   packages/engine/codex:
     dependencies:
@@ -14484,6 +14518,19 @@ importers:
         specifier: workspace:*
         version: link:../storage
 
+  packages/subagent/claude-code-protocol:
+    dependencies:
+      '@anthropic-ai/claude-agent-sdk':
+        specifier: 0.3.263
+        version: 0.3.263(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+
   packages/subagent/codex-protocol:
     devDependencies:
       '@squidharness/cordis':
@@ -14674,6 +14721,9 @@ importers:
       '@squidharness/squid-brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@squidharness/squid-claude-code-protocol':
+        specifier: workspace:*
+        version: link:../claude-code-protocol
       '@squidharness/squid-tool-subagent':
         specifier: workspace:*
         version: link:../tool-subagent
@@ -24658,6 +24708,21 @@ snapshots:
 
   '@anthropic-ai/claude-agent-sdk-win32-x64@0.3.263':
     optional: true
+
+  '@anthropic-ai/claude-agent-sdk@0.3.263(@anthropic-ai/sdk@0.129.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)':
+    dependencies:
+      '@anthropic-ai/sdk': 0.129.0(zod@4.4.3)
+      '@modelcontextprotocol/sdk': 1.31.0(supports-color@9.4.0)(zod@4.4.3)
+      zod: 4.4.3
+    optionalDependencies:
+      '@anthropic-ai/claude-agent-sdk-darwin-arm64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-darwin-x64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-arm64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-arm64-musl': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-x64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-linux-x64-musl': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-win32-arm64': 0.3.263
+      '@anthropic-ai/claude-agent-sdk-win32-x64': 0.3.263
 
   '@anthropic-ai/claude-agent-sdk@0.3.263(@anthropic-ai/sdk@0.93.0(zod@4.4.3))(@modelcontextprotocol/sdk@1.31.0(supports-color@9.4.0)(zod@4.4.3))(zod@4.4.3)':
     dependencies:

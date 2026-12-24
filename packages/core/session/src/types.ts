@@ -143,6 +143,11 @@ export interface SessionHeader {
    * Present only for sessions driven by the Codex engine.
    */
   readonly codexThreadId?: string
+  /**
+   * Claude Code Agent SDK session id, written at session creation and read
+   * at resume. Present only for sessions driven by the Claude Code engine.
+   */
+  readonly claudeCodeSessionId?: string
 }
 
 /**
