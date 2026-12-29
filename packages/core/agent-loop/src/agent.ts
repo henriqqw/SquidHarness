@@ -39,6 +39,12 @@ import { AssistantStreamAttempt } from './assistant-stream.ts'
 import { SystemPromptProjection } from './runtime-context.ts'
 import { executeToolCalls } from './tool-calls.ts'
 
+declare module '@squidharness/squid-llm' {
+  interface MessageSourceMap {
+    'agent-loop': { kind: 'agent-loop' }
+  }
+}
+
 type Phase =
   | { kind: 'idle'; lastTurn: number }
   | {
@@ -311,6 +317,7 @@ export class ReactLoopAgent implements Agent {
     phase.turn = turn
     let turnEnds: TurnEndReason | null = null
     let target: InboxTarget = 'next-turn'
+    let wrapUpInjected = false
     try {
       while (true) {
         signal.throwIfAborted()
@@ -341,6 +348,28 @@ export class ReactLoopAgent implements Agent {
           // max-tokens stays sticky: a later completed step must not
           // downgrade the turn outcome.
           if (turnEnds === null || turnEnds.kind !== 'max-tokens') turnEnds = stepEnd
+
+          const maxSteps = this.loopCtx.agentLoop.config.maxStepsPerTurn.get()
+          if (phase.step >= maxSteps && turnEnds === null) {
+            if (!wrapUpInjected) {
+              wrapUpInjected = true
+              this.session.append('developer/message', {
+                turn, step: phase.step,
+                message: createDeveloperMessage({
+                  source: { kind: 'agent-loop' },
+                  content: [{
+                    type: 'text',
+                    text: 'You have reached the step limit for this turn. '
+                      + 'This is your FINAL step. Respond to the user now with a clear, concise summary '
+                      + 'of everything you have done and found so far. Do NOT make any tool calls.',
+                  }],
+                }),
+              }, { surfaceOp: 'append' })
+            } else {
+              this.loopCtx.logger.warn(`agent "${this.id}": turn ${turn} hit step limit (${maxSteps}), force-ending turn`)
+              turnEnds = { kind: 'completed' }
+            }
+          }
         } catch (error: unknown) {
           try {
             for (const event of toolRecovery.results()) {

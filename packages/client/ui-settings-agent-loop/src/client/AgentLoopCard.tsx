@@ -36,6 +36,19 @@ export function AgentLoopCard(props: AgentLoopCardProps) {
         onEdit={(text) => { props.edit('maxParallelToolCalls', text) }}
         onReset={() => { props.resetField('maxParallelToolCalls') }}
       />
+      <SettingsValueField
+        id="plugin-config-agent-loop-max-steps"
+        label={t('maxSteps')}
+        hint={t('maxStepsHint')}
+        overriddenLabel={t('overridden')}
+        resetLabel={t('reset')}
+        invalidLabel={t('invalidNumber')}
+        numeric
+        disabled={!state.writable}
+        {...state.maxStepsPerTurn}
+        onEdit={(text) => { props.edit('maxStepsPerTurn', text) }}
+        onReset={() => { props.resetField('maxStepsPerTurn') }}
+      />
     </SettingsForm>
   )
 }

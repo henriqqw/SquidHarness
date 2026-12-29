@@ -42,8 +42,8 @@ describe('AgentLoopCardController', () => {
     host.publish({
       status: 'ready',
       writable: true,
-      value: { maxParallelToolCalls: 10 },
-      base: { maxParallelToolCalls: 10 },
+      value: { maxParallelToolCalls: 10, maxStepsPerTurn: 25 },
+      base: { maxParallelToolCalls: 10, maxStepsPerTurn: 25 },
       user: {},
     })
     const face = controller.inject()
@@ -62,7 +62,7 @@ describe('AgentLoopCardController', () => {
     const host = stubConfigForm<AgentLoopSettings>()
     const controller = new AgentLoopCardController(host.scope)
 
-    host.publish({ status: 'ready', writable: false, value: { maxParallelToolCalls: 10 } })
+    host.publish({ status: 'ready', writable: false, value: { maxParallelToolCalls: 10, maxStepsPerTurn: 25 } })
 
     expect(controller.inject().hooks.agentLoopCard.getSnapshot().writable).toBe(false)
   })

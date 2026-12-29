@@ -19,12 +19,16 @@ export const AGENT_LOOP_NS = 'agent-loop'
 export interface AgentLoopSettings {
   /** Upper bound on parallel-safe tool calls in flight per step. */
   maxParallelToolCalls?: number
+  /** Maximum steps per turn before the loop force-ends. */
+  maxStepsPerTurn?: number
 }
 
 /** What the agent-loop page renders. */
 export interface AgentLoopCardState extends SettingsFormShell {
   /** Parallel tool-call cap. */
   maxParallelToolCalls: SettingsFieldState
+  /** Step limit per turn. */
+  maxStepsPerTurn: SettingsFieldState
 }
 
 /** The registration-side face the agent-loop page's slot entry injects. */
@@ -42,12 +46,12 @@ export class AgentLoopCardController {
 
   /** @param scope - the bound settings scope for the `agent-loop` namespace. */
   constructor(scope: SettingsFormScope<AgentLoopSettings>) {
-    this.form = new SettingsFormModel(scope, [settingsNumberField('maxParallelToolCalls')])
+    this.form = new SettingsFormModel(scope, [settingsNumberField('maxParallelToolCalls'), settingsNumberField('maxStepsPerTurn')])
     this.store = this.form.bind(() => this.projection())
   }
 
   private projection(): AgentLoopCardState {
-    return { ...this.form.shell(), maxParallelToolCalls: this.form.field('maxParallelToolCalls') }
+    return { ...this.form.shell(), maxParallelToolCalls: this.form.field('maxParallelToolCalls'), maxStepsPerTurn: this.form.field('maxStepsPerTurn') }
   }
 
   /**

@@ -5,6 +5,7 @@ import type { SettingsFormLabels } from '@squidharness/squid-client-ui-primitive
 /** Locale keys the page renders. */
 export type AgentLoopSettingsLocaleKey =
   | 'title' | 'description' | 'maxParallel' | 'maxParallelHint'
+  | 'maxSteps' | 'maxStepsHint'
   | 'overridden' | 'reset' | 'readOnly' | 'unavailable'
   | 'save' | 'saving' | 'saveFailed' | 'invalidNumber'
 
@@ -14,6 +15,8 @@ export const en: Record<AgentLoopSettingsLocaleKey, string> = {
   description: 'Control how the Agent dispatches tool calls.',
   maxParallel: 'Parallel tool calls',
   maxParallelHint: 'Upper bound on parallel-safe calls running at once within one step.',
+  maxSteps: 'Steps per turn',
+  maxStepsHint: 'Maximum steps a single turn may execute before the loop ends it. Prevents runaway tool-call loops.',
   overridden: 'Overridden',
   reset: 'Reset to default',
   readOnly: 'This deployment stores settings read-only.',
@@ -30,6 +33,8 @@ export const zh: Record<AgentLoopSettingsLocaleKey, string> = {
   description: '控制 Agent 派发工具调用的方式。',
   maxParallel: '并行工具调用数',
   maxParallelHint: '同一步内最多同时运行多少个可并行的调用。',
+  maxSteps: '每轮最大步数',
+  maxStepsHint: '单轮中最多执行多少步，到达后强制结束该轮。防止工具调用循环失控。',
   overridden: '已覆盖',
   reset: '恢复默认',
   readOnly: '本部署的设置为只读。',
