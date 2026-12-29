@@ -15,7 +15,6 @@ import {
   powerMonitor,
   nativeImage,
   nativeTheme,
-  net,
   Notification,
   protocol,
   session,
@@ -461,7 +460,14 @@ async function main(): Promise<void> {
         hostUrl = ready.url
         if (ready.injections === undefined) throw new Error('Desktop Host did not provide boot injections')
         injections = ready.injections
-        welcomeBackend = await connectDesktopWelcome(ready.url, (input, init) => net.fetch(input, init), async () => (await session.defaultSession.cookies.get({ url: ready.url })).map(cookie => `${cookie.name}=${cookie.value}`).join('; '))
+        const cookie = hostCookie
+        const cookieSend = async (input: string, init?: RequestInit): Promise<Response> => {
+          const headers = new Headers(init?.headers)
+          headers.set('cookie', cookie)
+          const redirect = init?.redirect ?? 'manual' as RequestRedirect
+          return fetch(input, { ...init, headers, redirect })
+        }
+        welcomeBackend = await connectDesktopWelcome(ready.url, cookieSend, async () => cookie)
         analyticsEnabled = await welcomeBackend.analyticsEnabled().catch(() => false)
         if (!reportedLaunch) { reportedLaunch = true; void track('desktop_app_launch', {}) }
         stopAccount?.()
