@@ -5,6 +5,9 @@
  */
 
 import type { UserMessage } from '@squidharness/squid-llm/types'
+export type { AgentProfile, AgentProfileDraft, AgentTemplate, ModelRoute } from './profile-types.ts'
+export type { AttentionItem, AttentionItemKind } from './attention-types.ts'
+export type { EngineCapabilities } from './engine-types.ts'
 // Type-only: the Workspace registry's archive-admission family map this registry merges `turn` into.
 import type {} from '@squidharness/squid-workspace/types'
 import type { OptionalSessionSeq, SessionId, SessionSeq } from '@squidharness/squid-session/types'

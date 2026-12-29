@@ -12,23 +12,9 @@
 import { randomUUID } from 'node:crypto'
 import { brandString } from '@squidharness/squid-brand'
 import { AttentionItemId } from './engine.ts'
-import type { AgentProfileId } from './engine.ts'
-import type { SessionId } from '@squidharness/squid-session'
+import type { AttentionItem } from './attention-types.ts'
 
-/** The kind of attention an item requires. */
-export type AttentionItemKind = 'approval' | 'question' | 'error' | 'budget-stop' | 'result'
-
-/** One item that needs the user's attention or was recently handled. */
-export interface AttentionItem {
-  readonly id: AttentionItemId
-  readonly kind: AttentionItemKind
-  readonly agentProfileId?: AgentProfileId
-  readonly sessionId: SessionId
-  readonly agentName?: string
-  readonly summary: string
-  readonly createdAt: number
-  readonly state: 'waiting' | 'answered' | 'dismissed'
-}
+export type { AttentionItem, AttentionItemKind } from './attention-types.ts'
 
 type AttentionListener = (items: readonly AttentionItem[]) => void
 

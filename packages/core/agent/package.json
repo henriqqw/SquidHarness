@@ -22,6 +22,10 @@
       "types": "./lib/types/types.d.ts",
       "default": "./lib/types/types.js"
     },
+    "./profile-types": {
+      "types": "./lib/types/profile-types.d.ts",
+      "default": "./lib/types/profile-types.js"
+    },
     "./src/*": "./src/*",
     "./package.json": "./package.json"
   },

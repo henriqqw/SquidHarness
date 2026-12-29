@@ -34,13 +34,3 @@ export function AttentionItemId(id: string): AttentionItemId {
 
 /** The four access levels an agent profile can declare. */
 export type AccessLevel = 'read-only' | 'workspace' | 'autonomous' | 'full'
-
-export interface EngineCapabilities {
-  readonly steer: boolean
-  readonly images: boolean
-  readonly fork: boolean
-  readonly compaction: boolean
-  readonly usage: boolean
-  readonly models: boolean
-  readonly streaming: boolean
-}
