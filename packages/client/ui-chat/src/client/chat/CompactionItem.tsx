@@ -36,15 +36,18 @@ export const CompactionItem = memo(function CompactionItem({
 }: CompactionItemProps) {
   const [expanded, setExpanded] = useState(false)
   const labels = useMemo(() => markdownLabels(t), [t])
+  const failed = node.error !== undefined
   const expandable = node.summary !== null
   const open = expandable && expanded
-  const summary = node.shadowedItemCount !== null && node.shadowedTokenCount !== null
-    ? t('message.compaction.completed', {
-      items: node.shadowedItemCount,
-      tokens: node.shadowedTokenCount,
-    })
-    : fallbackSummary
-      ?? (expandable ? t('message.compaction.expand') : t('message.compaction.unavailable'))
+  const summary = failed
+    ? t('message.compaction.failed')
+    : node.shadowedItemCount !== null && node.shadowedTokenCount !== null
+      ? t('message.compaction.completed', {
+        items: node.shadowedItemCount,
+        tokens: node.shadowedTokenCount,
+      })
+      : fallbackSummary
+        ?? (expandable ? t('message.compaction.expand') : t('message.compaction.unavailable'))
   return (
     <div className={css.compactionRow}>
       <button

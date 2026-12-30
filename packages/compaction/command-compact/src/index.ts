@@ -64,6 +64,8 @@ async function executeCompact(
     return { kind: 'error', text: USAGE }
   }
   try {
+    await invocation.agent.whenIdle()
+    invocation.signal.throwIfAborted()
     const result = await ctx.compaction.compactNow(invocation.agent, invocation.signal, invocation.commandId)
     if (result === null) return { kind: 'success', text: 'No compactable history yet.' }
     return {

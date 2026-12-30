@@ -131,6 +131,7 @@ export interface PromptAssembly {
 const SECTION_ORDERS = {
   HARNESS_IDENTITY: -1000,
   DEPLOYMENT_PERSONA_PREFIX: 0,
+  COMMUNICATION_POLICY: 50,
   PLAN_POLICY: 500,
   TEAM_POLICY: 600,
   PTC_ONLY: 800,
@@ -454,6 +455,11 @@ export class SystemPrompt extends Service {
       order: this.getSectionOrder('DEPLOYMENT_PERSONA_PREFIX'),
       // The fallback narrows the optional input type; the schema already defaults it.
       text: config.personaPrefix ?? '',
+    })
+    this.section({
+      name: 'harness:communication-policy',
+      order: this.getSectionOrder('COMMUNICATION_POLICY'),
+      text: 'Always include visible text in your responses alongside any tool calls. Before calling tools, briefly state what you are about to do. After receiving tool results, share what you found or learned. The user cannot see your reasoning or tool calls directly — only your text output is visible to them. Never respond with only tool calls and no text.',
     })
     this.section({
       name: PERSONA_SUFFIX_SECTION,

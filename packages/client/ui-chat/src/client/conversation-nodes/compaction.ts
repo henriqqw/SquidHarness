@@ -16,14 +16,19 @@ declare module '../contract/chat-nodes.ts' {
 interface CompactionState {
   readonly summary?: ConversationMatch
   readonly checkpoint?: ConversationMatch
+  readonly endError?: string
 }
 
 function fallbackState(context: ConversationNodeContext<CompactionState>): CompactionState {
   const summary = context.matches.find(match => match.event.type === 'compaction/summary')
   const checkpoint = context.matches.find(match => compactSource(match.event) !== undefined)
+  const endMatch = context.matches.find(match =>
+    match.event.type === 'compaction/end'
+    && typeof (match.event.data as Record<string, unknown>).error === 'string')
   return {
     ...summary === undefined ? {} : { summary },
     ...checkpoint === undefined ? {} : { checkpoint },
+    ...endMatch === undefined ? {} : { endError: (endMatch.event.data as Record<string, unknown>).error as string },
   }
 }
 
@@ -50,9 +55,24 @@ export const compactionDefinition: ConversationNodeDefinition<CompactionState> =
   update: (context, match) => updateCompactionState(context.state, match),
   buildViewNode: (context) => {
     const state = context.state ?? fallbackState(context)
-    if (state.checkpoint === undefined) return null
-    const marker = compactSummary(state.summary, state.checkpoint)
-    return chatNode(context, 'compaction', marker.seq, marker)
+    if (state.checkpoint !== undefined) {
+      const marker = compactSummary(state.summary, state.checkpoint)
+      return chatNode(context, 'compaction', marker.seq, marker)
+    }
+    if (state.endError !== undefined && context.start !== undefined) {
+      const failedMarker: CompactionSummaryNode = {
+        kind: 'compaction',
+        seq: context.start.event.seq,
+        time: context.start.event.time,
+        summary: null,
+        summaryEventSeq: null,
+        shadowedItemCount: null,
+        shadowedTokenCount: null,
+        error: state.endError,
+      }
+      return chatNode(context, 'compaction', failedMarker.seq, failedMarker)
+    }
+    return null
   },
 }
 

@@ -200,11 +200,11 @@ function finishError(finish: FinishReason): Error | undefined {
     case 'aborted': {
       return new LlmError(finish.failure.message, finish.failure.code, finish.failure)
     }
-    case 'max-tokens': {
-      const error = new Error('summarization truncated at the token cap (incomplete checkpoint)') as Error & { code?: string }
-      error.code = 'MAX_TOKENS'
-      return error
-    }
+    case 'max-tokens':
+      // A truncated summary still contains usable context; the downstream
+      // size comparison in compactSurfaceRegion rejects it only when it
+      // fails to shrink the shadowed span.
+      return undefined
     default:
       return undefined
   }

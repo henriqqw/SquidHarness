@@ -38,6 +38,7 @@ import { RuntimeContextProjection } from './runtime-context.ts'
 import { AssistantStreamAttempt } from './assistant-stream.ts'
 import { SystemPromptProjection } from './runtime-context.ts'
 import { executeToolCalls } from './tool-calls.ts'
+import { DEFAULT_SILENT_STEPS_THRESHOLD } from './constants.ts'
 
 declare module '@squidharness/squid-llm' {
   interface MessageSourceMap {
@@ -121,6 +122,7 @@ export class ReactLoopAgent implements Agent {
   /** Process-local revision of assistant frames for this attached Session. */
   private assistantStreamRevision = 0
   private assistantAttemptCounter = 0
+  private consecutiveSilentSteps = 0
   private readonly systemPrompt: SystemPromptProjection
   /** Identities fully frozen by this loop; weak references do not retain replaced history. */
   private readonly frozenMessages = new WeakSet<Message>()
@@ -370,6 +372,22 @@ export class ReactLoopAgent implements Agent {
               turnEnds = { kind: 'completed' }
             }
           }
+
+          if (this.consecutiveSilentSteps >= DEFAULT_SILENT_STEPS_THRESHOLD && turnEnds === null) {
+            this.consecutiveSilentSteps = 0
+            this.session.append('developer/message', {
+              turn, step: phase.step,
+              message: createDeveloperMessage({
+                source: { kind: 'agent-loop' },
+                content: [{
+                  type: 'text',
+                  text: 'You have been working for several steps without producing any visible text. '
+                    + 'The user cannot see your reasoning or tool calls. '
+                    + 'Include a brief text message in your next response explaining what you are doing and what you have found so far.',
+                }],
+              }),
+            }, { surfaceOp: 'append' })
+          }
         } catch (error: unknown) {
           try {
             for (const event of toolRecovery.results()) {
@@ -573,6 +591,16 @@ export class ReactLoopAgent implements Agent {
             stream: live.stream,
           }, { surfaceOp: 'append' }).seq,
         )
+
+        const hasVisibleText = message.content.some(
+          block => block.type === 'text' && block.text.trim().length > 0,
+        )
+        if (hasVisibleText) {
+          this.consecutiveSilentSteps = 0
+        } else {
+          this.consecutiveSilentSteps++
+        }
+
         if (finish.kind === 'max-tokens') return { kind: 'max-tokens' }
 
         const toolCalls = message.content.filter(block => block.type === 'tool-call')

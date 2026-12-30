@@ -31,6 +31,7 @@ interface CommandState {
 interface CompactionEvidence {
   readonly summary?: ConversationMatch
   readonly checkpoint?: ConversationMatch
+  readonly endError?: string
 }
 
 function commandFromRun(match: ConversationMatch): CommandNode {
@@ -167,6 +168,10 @@ export function updateCompactionState<State extends CompactionEvidence>(
 ): State {
   if (match.event.type === 'compaction/summary') return { ...state, summary: match }
   if (compactSource(match.event) !== undefined) return { ...state, checkpoint: match }
+  if (match.event.type === 'compaction/end'
+    && typeof (match.event.data as Record<string, unknown>).error === 'string') {
+    return { ...state, endError: (match.event.data as Record<string, unknown>).error as string }
+  }
   return state
 }
 

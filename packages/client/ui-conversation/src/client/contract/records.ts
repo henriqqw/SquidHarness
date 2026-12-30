@@ -207,6 +207,8 @@ export interface CompactionSummaryNode {
   shadowedItemCount: number | null
   /** Estimated token price of the replaced items, or null when the summary event is unavailable or malformed. */
   shadowedTokenCount: number | null
+  /** Set when the compaction transaction failed without landing a checkpoint. */
+  error?: string
 }
 
 /**
