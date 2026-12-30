@@ -123,6 +123,7 @@ export class ReactLoopAgent implements Agent {
   private assistantStreamRevision = 0
   private assistantAttemptCounter = 0
   private consecutiveSilentSteps = 0
+  private turnHadVisibleText = false
   private readonly systemPrompt: SystemPromptProjection
   /** Identities fully frozen by this loop; weak references do not retain replaced history. */
   private readonly frozenMessages = new WeakSet<Message>()
@@ -320,6 +321,7 @@ export class ReactLoopAgent implements Agent {
     let turnEnds: TurnEndReason | null = null
     let target: InboxTarget = 'next-turn'
     let wrapUpInjected = false
+    this.turnHadVisibleText = false
     try {
       while (true) {
         signal.throwIfAborted()
@@ -406,6 +408,22 @@ export class ReactLoopAgent implements Agent {
         }
         signal.throwIfAborted()
         if (turnEnds && this.inbox.nextStep.length === 0) {
+          if (!this.turnHadVisibleText && turnEnds.kind === 'completed') {
+            turnEnds = null
+            this.session.append('developer/message', {
+              turn, step: phase.step,
+              message: createDeveloperMessage({
+                source: { kind: 'agent-loop' },
+                content: [{
+                  type: 'text',
+                  text: 'You are about to end this turn without having sent any visible text to the user. '
+                    + 'The user cannot see tool calls or reasoning. Before finishing, you MUST send a text response '
+                    + 'summarizing what you did, what you found, key insights, and any recommended next steps.',
+                }],
+              }),
+            }, { surfaceOp: 'append' })
+            continue
+          }
           await this.dispatch.serial('agent/turn-stopping', { turn, signal })
           signal.throwIfAborted()
         }
@@ -597,6 +615,7 @@ export class ReactLoopAgent implements Agent {
         )
         if (hasVisibleText) {
           this.consecutiveSilentSteps = 0
+          this.turnHadVisibleText = true
         } else {
           this.consecutiveSilentSteps++
         }

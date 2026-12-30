@@ -459,7 +459,7 @@ export class SystemPrompt extends Service {
     this.section({
       name: 'harness:communication-policy',
       order: this.getSectionOrder('COMMUNICATION_POLICY'),
-      text: 'Always include visible text in your responses alongside any tool calls. Before calling tools, briefly state what you are about to do. After receiving tool results, share what you found or learned. The user cannot see your reasoning or tool calls directly — only your text output is visible to them. Never respond with only tool calls and no text.',
+      text: 'Always include visible text in your responses alongside any tool calls. Before calling tools, briefly state what you are about to do. After receiving tool results, share what you found or learned. The user cannot see your reasoning or tool calls directly — only your text output is visible to them. Never respond with only tool calls and no text. When you finish a task or complete a turn, always end with a visible summary: what was done, key findings or insights, and any suggested next steps. The user should never see a silent completion.',
     })
     this.section({
       name: PERSONA_SUFFIX_SECTION,
