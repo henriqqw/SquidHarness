@@ -9191,6 +9191,42 @@ importers:
         specifier: ^18.2.0
         version: 18.3.1(react@18.3.1)
 
+  packages/experimental/client-ui-settings-infinity:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-client-locale':
+        specifier: workspace:*
+        version: link:../../client/locale
+      '@squidharness/squid-client-store':
+        specifier: workspace:*
+        version: link:../../client/store
+      '@squidharness/squid-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@squidharness/squid-client-ui-plugin-manager':
+        specifier: workspace:*
+        version: link:../../client/ui-plugin-manager
+      '@squidharness/squid-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../../client/ui-primitives
+      '@squidharness/squid-client-ui-renderer':
+        specifier: workspace:*
+        version: link:../../client/ui-renderer
+      '@squidharness/squid-client-ui-settings':
+        specifier: workspace:*
+        version: link:../../client/ui-settings
+      '@squidharness/squid-client-ui-slots':
+        specifier: workspace:*
+        version: link:../../client/ui-slots
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.31
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+
   packages/experimental/client-ui-voice-input:
     devDependencies:
       '@squidharness/cordis':
@@ -9495,6 +9531,28 @@ importers:
       '@squidharness/squid-working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory
+
+  packages/experimental/infinity:
+    dependencies:
+      '@agentclientprotocol/sdk':
+        specifier: 1.4.0
+        version: 1.4.0(zod@4.4.3)
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+      '@squidharness/squid-home-paths':
+        specifier: workspace:*
+        version: link:../../util/home-paths
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-host-webserver':
+        specifier: workspace:*
+        version: link:../../host/webserver
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
 
   packages/experimental/inspector:
     dependencies:

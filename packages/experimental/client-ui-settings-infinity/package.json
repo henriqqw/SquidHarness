@@ -1,0 +1,67 @@
+{
+  "name": "@squidharness/squid-experimental-client-ui-settings-infinity",
+  "description": "Settings card for Squid Infinity: master switch, WARP and Proton route switches, live status and actions",
+  "version": "0.2.1-alpha.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/henriqqw/SquidHarness.git",
+    "directory": "packages/experimental/client-ui-settings-infinity"
+  },
+  "type": "module",
+  "main": "lib/index.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/types/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "locale/*.json",
+    "lib/index.js",
+    "lib/client.js",
+    "lib/types/**/*.d.ts"
+  ],
+  "license": "MIT",
+  "squid": {
+    "client": {
+      "inject": [
+        "@squidharness/squid-client-locale",
+        "@squidharness/squid-client-ui-settings",
+        "@squidharness/squid-client-ui-plugin-manager"
+      ],
+      "platform": "web"
+    },
+    "category": "interface"
+  },
+  "scripts": {
+    "bundle": "tsdown",
+    "watch": "tsdown --watch"
+  },
+  "peerDependencies": {
+    "@squidharness/cordis": "workspace:~"
+  },
+  "devDependencies": {
+    "@squidharness/cordis": "workspace:~",
+    "@squidharness/squid-client-locale": "workspace:*",
+    "@squidharness/squid-client-store": "workspace:*",
+    "@squidharness/squid-client-test-runtime": "workspace:*",
+    "@squidharness/squid-client-ui-plugin-manager": "workspace:*",
+    "@squidharness/squid-client-ui-primitives": "workspace:*",
+    "@squidharness/squid-client-ui-renderer": "workspace:*",
+    "@squidharness/squid-client-ui-settings": "workspace:*",
+    "@squidharness/squid-client-ui-slots": "workspace:*",
+    "@types/react": "~18.3.1",
+    "react": "^18.2.0"
+  }
+}
