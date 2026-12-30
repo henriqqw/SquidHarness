@@ -92,6 +92,7 @@
     "@squidharness/squid-client-ui-attachment": "workspace:*",
     "@squidharness/squid-client-ui-brand-official": "workspace:*",
     "@squidharness/squid-client-ui-chat": "workspace:*",
+    "@squidharness/squid-client-ui-egress-bar": "workspace:*",
     "@squidharness/squid-client-ui-code-editor": "workspace:*",
     "@squidharness/squid-client-ui-commands": "workspace:*",
     "@squidharness/squid-client-ui-conversation": "workspace:*",

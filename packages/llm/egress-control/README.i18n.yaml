@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/llm/egress-control/README.md
+/:
+  en: 1acd0c1946a8a407
+  zh: 766e5c4c3a0b947c
+/squidharness-squid-egress-control:
+  en: 3a7049f3fc849594
+  zh: bf7952ae54e4a790
+/squidharness-squid-egress-control/summary:
+  en: c154e9a8647daa8b
+  zh: 8f4b6b1795dee2c4
+/squidharness-squid-egress-control/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/squidharness-squid-egress-control/use-this-package:
+  en: ba4122672b1b3a19
+  zh: 671b322610c743c4
+/squidharness-squid-egress-control/use-this-package/when-to-choose-it:
+  en: c2fd675a9e0e9027
+  zh: a912601a52d18511
+/squidharness-squid-egress-control/use-this-package/configuration:
+  en: 6cfbed72a905b8c0
+  zh: 2e24e0662e9156e9
+/squidharness-squid-egress-control/use-this-package/remote-methods:
+  en: 361fc24d7252500a
+  zh: 5559b93ba66837d2
+/squidharness-squid-egress-control/use-this-package/automatic-retry:
+  en: 20b614af8647b272
+  zh: 644b44fb2f89b24c
+/squidharness-squid-egress-control/understand-the-implementation:
+  en: f84aace553da1912
+  zh: 7043c2c212b92d05
+/squidharness-squid-egress-control/further-exploration:
+  en: 9df8c3c5fd34bab1
+  zh: 35b2d6195919bfd3
+/squidharness-squid-egress-control/model-experience:
+  en: 06710a927ffd73d7
+  zh: df58973c0ddb7d77
+/squidharness-squid-egress-control/model-experience/kv-cache-effect:
+  en: 4ba18ad431a2ee86
+  zh: bad8b9248f4bc58d
+/squidharness-squid-egress-control/known-limitations-and-deferred-work:
+  en: fce7a4a5d23bc978
+  zh: d5d1a45c529dbf4c
+/squidharness-squid-egress-control/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

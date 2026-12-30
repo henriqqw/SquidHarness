@@ -133,6 +133,8 @@
     "@squidharness/squid-llm-mock-server": "workspace:*",
     "@squidharness/squid-llm-pi-ai": "workspace:*",
     "@squidharness/squid-llm-replay": "workspace:*",
+    "@squidharness/squid-egress-control": "workspace:*",
+    "@squidharness/squid-client-ui-egress-bar": "workspace:*",
     "@squidharness/squid-loader-smoke": "workspace:*",
     "@squidharness/squid-otel": "workspace:*",
     "@squidharness/squid-plugin-package-inventory-deepseek": "workspace:*",

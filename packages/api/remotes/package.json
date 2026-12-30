@@ -74,6 +74,7 @@
     "@squidharness/squid-commands": "workspace:*",
     "@squidharness/squid-cordis-host-runner": "workspace:*",
     "@squidharness/squid-credentials": "workspace:*",
+    "@squidharness/squid-egress-control": "workspace:*",
     "@squidharness/squid-file-reference": "workspace:*",
     "@squidharness/squid-goal": "workspace:*",
     "@squidharness/squid-host-plugin-inventory": "workspace:*",

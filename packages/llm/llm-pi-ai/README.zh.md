@@ -78,6 +78,9 @@ kind: "package-reference"
 | `displayName` | 提供方名 | 选择器界面显示的标签 |
 | `api` | 目录协议 | 协议格式；仅目录不提供的路由需要 |
 | `baseURL` | 目录端点 | 路由上所有模型的端点 |
+| `requestIdentity` | 无 | 协议身份配置；`opencode` 发送官方 OpenCode 客户端请求头，并为每次请求生成新会话身份 |
+| `opencodeVersion` | `2.3.0` | 写入请求用户代理的 OpenCode 客户端版本 |
+| `egress` | 空 | 免费额度重试的代理轮换与尝试上限（`proxies`、`rotateOnLimit`、`maxAttempts`） |
 | `models` | 已安装目录 | 整体替换路由目录；每个条目从已安装模型取默认值 |
 | `modelOverrides` | 无 | 重塑个别已安装目录模型，而不替换其余模型 |
 | `compat` | 目录检测 | 无法识别端点的协议兼容开关 |

@@ -54,6 +54,44 @@ describe('squid-base bundle', () => {
     expect(manifest.dependencies).toHaveProperty('@squidharness/squid-llm-fallback')
   })
 
+  it('selects the keyless OpenCode Free default and registers its model catalog', () => {
+    const root = fileURLToPath(new URL('..', import.meta.url))
+    const parsed = yaml.load(
+      readFileSync(resolve(root, 'cordis.patch.yml'), 'utf8'),
+      { schema: entryListSchema },
+    )
+    if (!Array.isArray(parsed)) throw new TypeError('base patch must parse to a patch list')
+    const rows = parsed.flatMap((patch): { id?: string; config?: Record<string, unknown> }[] =>
+      typeof patch === 'object' && patch !== null
+        ? (patch as { insert?: { id?: string; config?: Record<string, unknown> }[] }).insert ?? []
+        : [],
+    )
+    for (const id of ['agent-default-model', 'llm-vision-bridge']) {
+      expect(rows.find(row => row.id === id)?.config).toMatchObject({
+        provider: 'opencode-free',
+        model: 'deepseek-v4.1-flash-free',
+      })
+    }
+    const llm = rows.find(row => row.id === 'llm-pi-ai')?.config as {
+      providers?: Record<string, {
+        displayName?: string
+        api?: string
+        baseURL?: string
+        requestIdentity?: string
+        models?: { id?: string }[]
+      }>
+    } | undefined
+    const opencode = llm?.providers?.['opencode-free']
+    expect(opencode).toMatchObject({
+      displayName: 'OpenCode Free',
+      api: 'openai-completions',
+      baseURL: 'https://opencode.ai/inference/openai/v1',
+      requestIdentity: 'opencode',
+    })
+    expect(opencode?.models?.map(model => model.id)).toContain('deepseek-v4.1-flash-free')
+    expect(rows.find(row => row.id === 'egress-control')).toBeDefined()
+  })
+
   it('gates each shell stack by platform with a symmetric disabled expression', () => {
     const root = fileURLToPath(new URL('..', import.meta.url))
     const parsed = yaml.load(

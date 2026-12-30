@@ -418,6 +418,7 @@
     { "path": "./packages/llm/llm-deepseek-api-key" },
     { "path": "./packages/llm/llm-deepseek-account" },
     { "path": "./packages/llm/llm-pi-ai" },
+    { "path": "./packages/llm/egress-control" },
     { "path": "./packages/llm/llm-zen" },
     { "path": "./packages/llm/llm-zen-retry" },
     { "path": "./packages/shell/bash-local" },

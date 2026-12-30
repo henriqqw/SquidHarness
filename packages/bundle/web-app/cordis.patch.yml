@@ -398,6 +398,11 @@
     - id: ui-chat
       name: '@squidharness/squid-client-ui-chat'
 
+    # Composer-dock egress bar: WARP, identity, and auto-retry status plus
+    # rotation and managed-key actions.
+    - id: ui-egress-bar
+      name: '@squidharness/squid-client-ui-egress-bar'
+
     # Official occupants for the generic sidebar and conversation brand slots.
     - id: ui-brand-official
       name: '@squidharness/squid-client-ui-brand-official'

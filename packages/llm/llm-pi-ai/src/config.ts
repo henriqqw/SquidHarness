@@ -79,6 +79,35 @@ export const DEFAULT_MAX_TOKENS = 32_768
  * repeating a request that cannot succeed.
  */
 export const DEFAULT_INPUT: readonly PiAiModality[] = ['text']
+/** Default OpenCode client version placed in the wire user agent. */
+export const DEFAULT_OPENCODE_VERSION = '2.3.0'
+/** Default maximum outbound attempts for a route with a rotating proxy. */
+export const DEFAULT_EGRESS_MAX_ATTEMPTS = 3
+/** Maximum outbound attempts one provider request may make. */
+export const MAX_EGRESS_ATTEMPTS = 20
+
+/** Wire identity profiles a provider route can speak. */
+export type PiAiRequestIdentity = 'opencode'
+
+/** Outbound routing for one provider route. */
+export interface PiAiEgressProfile {
+  /** Ordered HTTP(S) proxy URLs, including credential-bearing gateways. */
+  proxies?: string[]
+  /** Rotate on a free-limit response; defaults to true. */
+  rotateOnLimit?: boolean
+  /** Maximum attempts per request when a proxy is configured (default 3). */
+  maxAttempts?: number
+}
+
+/** Validated outbound routing captured with one resolved provider profile. */
+export interface ResolvedPiAiEgressProfile {
+  /** Validated HTTP(S) proxy URLs in rotation order. */
+  proxies: string[]
+  /** Whether a limit response rotates and retries. */
+  rotateOnLimit: boolean
+  /** Maximum attempts per request when proxies are configured. */
+  maxAttempts: number
+}
 
 export type {
   PiAiCompatProfile,
@@ -157,6 +186,12 @@ export interface PiAiProviderProfile {
   defaultInput?: PiAiModality[]
   /** Provider request headers, validated against Fetch when the profile resolves; Harness attribution wins reserved names. */
   headers?: Record<string, string>
+  /** Wire identity added to every request (the OpenCode official client identity). */
+  requestIdentity?: PiAiRequestIdentity
+  /** OpenCode client version placed in the request user agent (default 2.3.0). */
+  opencodeVersion?: string
+  /** Outbound proxy rotation used when a free-limit response is received. */
+  egress?: PiAiEgressProfile
   /** Provider-neutral pi-ai reasoning level. */
   reasoning?: ModelThinkingLevel
   /** Token budgets used by reasoning providers that support them. */
@@ -191,13 +226,17 @@ export interface PiAiProviderProfile {
 
 /** Validated profile with its route stamped and every adapter-owned default resolved. */
 export interface ResolvedPiAiProviderProfile
-  extends Omit<PiAiProviderProfile, 'apiKeyEnv' | 'retryPolicy' | 'models' | 'displayName'> {
+  extends Omit<PiAiProviderProfile, 'apiKeyEnv' | 'retryPolicy' | 'models' | 'displayName' | 'egress' | 'opencodeVersion'> {
   /** Harness route key and the `Models` collection key (the configuration dict key). */
   provider: string
   /** Resolved display name for selectors and configuration surfaces. */
   displayName: string
   /** Validated credential reference, when one is configured. */
   apiKeyEnv?: CredentialRef
+  /** Resolved OpenCode client version for wire requests. */
+  opencodeVersion: string
+  /** Validated outbound routing for this route. */
+  egress: ResolvedPiAiEgressProfile
   /** Positive finite provider-idle interval after defaulting. */
   streamIdleTimeoutMs: number
   /** Positive request-level base64 image payload bound after defaulting. */
@@ -330,6 +369,30 @@ const modelProfile: z<PiAiModelProfile> = z.object({
 /** A {@link modelProfile} whose id lives in the `modelOverrides` dict key. */
 const modelOverride: z<PiAiModelOverride> = z.object(modelFields)
 
+/** Parse a proxy URL or a host:port[:user:password] shorthand into an HTTP(S) URL. */
+function normalizeProxyUrl(raw: string): string | undefined {
+  const text = raw.trim()
+  if (text.length === 0) return undefined
+  let candidate = text
+  if (!/^[a-z][a-z0-9+.-]*:\/\//iu.test(text)) {
+    if (text.includes('@')) {
+      candidate = `http://${text}`
+    } else {
+      const [host, port, user, ...password] = text.split(':')
+      if (host === undefined || port === undefined) return undefined
+      if (user === undefined) candidate = `http://${host}:${port}`
+      else candidate = `http://${encodeURIComponent(user)}:${encodeURIComponent(password.join(':'))}@${host}:${port}`
+    }
+  }
+  try {
+    const parsed = new URL(candidate)
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.hostname.length === 0) return undefined
+    return parsed.href
+  } catch {
+    return undefined
+  }
+}
+
 const profile = z.object({
   apiKeyEnv: z.string().role('credential-ref'),
   displayName: z.string(),
@@ -343,6 +406,13 @@ const profile = z.object({
   defaultMaxTokens: z.number().step(1).min(1).default(DEFAULT_MAX_TOKENS),
   defaultInput: z.array(z.union(MODALITIES)).default([...DEFAULT_INPUT]),
   headers: z.dict(z.string()),
+  requestIdentity: z.union(['opencode']),
+  opencodeVersion: z.string().default(DEFAULT_OPENCODE_VERSION),
+  egress: z.object({
+    proxies: z.array(z.string()).default([]),
+    rotateOnLimit: z.boolean().default(true),
+    maxAttempts: z.number().step(1).min(1).max(MAX_EGRESS_ATTEMPTS).default(DEFAULT_EGRESS_MAX_ATTEMPTS),
+  }),
   reasoning: z.union(THINKING_LEVELS),
   thinkingBudgets,
   cacheRetention: z.union(['none', 'short', 'long']),
@@ -488,6 +558,31 @@ export function resolveProfiles(
     // profile never renames it on a configuration surface.
     const displayName = source.displayName ?? catalogProvider(provider)?.name ?? provider
     assertValidIcon(provider, source.icon)
+    const requestIdentity = source.requestIdentity
+    if (requestIdentity !== undefined && requestIdentity !== 'opencode') {
+      throw new Error(`llm-pi-ai: provider "${provider}" requestIdentity must be "opencode" when present`)
+    }
+    const opencodeVersion = source.opencodeVersion ?? DEFAULT_OPENCODE_VERSION
+    if (!/^\d+\.\d+\.\d+$/u.test(opencodeVersion)) {
+      throw new Error(`llm-pi-ai: provider "${provider}" opencodeVersion must be a three-part version such as 2.3.0`)
+    }
+    const egressSource = source.egress ?? {}
+    const proxies = (egressSource.proxies ?? []).map((proxy, index) => {
+      const normalized = normalizeProxyUrl(proxy)
+      if (normalized === undefined) {
+        throw new Error(`llm-pi-ai: provider "${provider}" egress.proxies[${index}] must be an HTTP(S) proxy URL`
+          + ' or host:port:user:password')
+      }
+      return normalized
+    })
+    const rotateOnLimit = egressSource.rotateOnLimit ?? true
+    if (typeof rotateOnLimit !== 'boolean') {
+      throw new Error(`llm-pi-ai: provider "${provider}" egress.rotateOnLimit must be a boolean`)
+    }
+    const maxAttempts = egressSource.maxAttempts ?? DEFAULT_EGRESS_MAX_ATTEMPTS
+    if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > MAX_EGRESS_ATTEMPTS) {
+      throw new Error(`llm-pi-ai: provider "${provider}" egress.maxAttempts must be an integer from 1 through ${MAX_EGRESS_ATTEMPTS}`)
+    }
     let catalog: RouteCatalog | undefined
     let piProvider: Provider | undefined
     let catalogError: string | undefined
@@ -522,6 +617,8 @@ export function resolveProfiles(
       provider,
       displayName,
       ...apiKeyEnv === undefined ? {} : { apiKeyEnv: credentialRef(apiKeyEnv) },
+      opencodeVersion,
+      egress: { proxies, rotateOnLimit, maxAttempts },
       streamIdleTimeoutMs,
       maxRequestImageBytes,
       requestImagePixelBudget,

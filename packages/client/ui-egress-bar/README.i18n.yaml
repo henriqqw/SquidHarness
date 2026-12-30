@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-egress-bar/README.md
+/:
+  en: b54dcdc2a5b306da
+  zh: d61bc665e69d1b9e
+/squidharness-squid-client-ui-egress-bar:
+  en: 90560ad3738ea464
+  zh: 4494a04bf0afa9ed
+/squidharness-squid-client-ui-egress-bar/summary:
+  en: 129b803ec54420e3
+  zh: 3d44658c3dd5908a
+/squidharness-squid-client-ui-egress-bar/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/squidharness-squid-client-ui-egress-bar/use-this-package:
+  en: ab750707b300d58d
+  zh: f268657179ed2939
+/squidharness-squid-client-ui-egress-bar/understand-the-implementation:
+  en: ab7e6894bc50dd45
+  zh: 12413e62dafea50e
+/squidharness-squid-client-ui-egress-bar/further-exploration:
+  en: e8b220600e6b418f
+  zh: ed3129f163e7a466
+/squidharness-squid-client-ui-egress-bar/model-experience:
+  en: 10ca1041644e5596
+  zh: a94c8618cf8b53a2
+/squidharness-squid-client-ui-egress-bar/model-experience/kv-cache-effect:
+  en: 69357c7d166e6da2
+  zh: c198c86cd53d5073
+/squidharness-squid-client-ui-egress-bar/known-limitations-and-deferred-work:
+  en: c66e98bf17cc3041
+  zh: 0b113633238fd2fe
+/squidharness-squid-client-ui-egress-bar/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: cdd2a143b725accd

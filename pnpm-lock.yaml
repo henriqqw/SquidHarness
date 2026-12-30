@@ -509,6 +509,9 @@ importers:
       '@squidharness/squid-bash-local':
         specifier: workspace:*
         version: link:../../packages/shell/bash-local
+      '@squidharness/squid-client-ui-egress-bar':
+        specifier: workspace:*
+        version: link:../../packages/client/ui-egress-bar
       '@squidharness/squid-client-ui-settings-session-log':
         specifier: workspace:*
         version: link:../../packages/client/ui-settings-session-log
@@ -518,6 +521,9 @@ importers:
       '@squidharness/squid-deepseek-llm-api-extensions':
         specifier: workspace:*
         version: link:../../packages/llm/deepseek-llm-api-extensions
+      '@squidharness/squid-egress-control':
+        specifier: workspace:*
+        version: link:../../packages/llm/egress-control
       '@squidharness/squid-experimental-agent-team':
         specifier: workspace:*
         version: link:../../packages/experimental/agent-team
@@ -1407,6 +1413,9 @@ importers:
       '@squidharness/squid-deepseek-account':
         specifier: workspace:*
         version: link:../../credentials/deepseek-account
+      '@squidharness/squid-egress-control':
+        specifier: workspace:*
+        version: link:../../llm/egress-control
       '@squidharness/squid-file-reference':
         specifier: workspace:*
         version: link:../../context/file-reference
@@ -2244,6 +2253,9 @@ importers:
       '@squidharness/squid-deepseek-llm-api-extensions':
         specifier: workspace:*
         version: link:../../llm/deepseek-llm-api-extensions
+      '@squidharness/squid-egress-control':
+        specifier: workspace:*
+        version: link:../../llm/egress-control
       '@squidharness/squid-fs-local':
         specifier: workspace:*
         version: link:../../fs/fs-local
@@ -2761,6 +2773,9 @@ importers:
       '@squidharness/squid-client-ui-directory-picker-native':
         specifier: workspace:*
         version: link:../../client/ui-directory-picker-native
+      '@squidharness/squid-client-ui-egress-bar':
+        specifier: workspace:*
+        version: link:../../client/ui-egress-bar
       '@squidharness/squid-client-ui-goal':
         specifier: workspace:*
         version: link:../../client/ui-goal
@@ -4340,6 +4355,51 @@ importers:
       clsx:
         specifier: ^2.0.0
         version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
+  packages/client/ui-egress-bar:
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@squidharness/squid-client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@squidharness/squid-client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@squidharness/squid-client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@squidharness/squid-client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@squidharness/squid-client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@squidharness/squid-client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@squidharness/squid-client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@squidharness/squid-egress-control':
+        specifier: workspace:*
+        version: link:../../llm/egress-control
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.31))(@types/react@18.3.31)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@types/react':
+        specifier: ~18.3.1
+        version: 18.3.31
       react:
         specifier: ^18.2.0
         version: 18.3.1
@@ -11601,6 +11661,31 @@ importers:
         specifier: workspace:~
         version: link:../../../vendor/cordis
 
+  packages/llm/egress-control:
+    dependencies:
+      '@squidharness/schemastery':
+        specifier: link:../../../vendor/schemastery
+        version: link:../../../vendor/schemastery
+    devDependencies:
+      '@squidharness/cordis':
+        specifier: workspace:~
+        version: link:../../../vendor/cordis
+      '@squidharness/squid-agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@squidharness/squid-credentials':
+        specifier: workspace:*
+        version: link:../../credentials/credentials
+      '@squidharness/squid-llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@squidharness/squid-subprocess':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess
+      '@squidharness/squid-typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+
   packages/llm/llm:
     dependencies:
       '@squidharness/schemastery':
@@ -11951,6 +12036,9 @@ importers:
       '@squidharness/squid-util-values':
         specifier: workspace:*
         version: link:../../util/values
+      undici:
+        specifier: ^8.10.2
+        version: 8.10.2
     devDependencies:
       '@squidharness/cordis':
         specifier: workspace:~
@@ -11967,6 +12055,9 @@ importers:
       '@squidharness/squid-credentials':
         specifier: workspace:*
         version: link:../../credentials/credentials
+      '@squidharness/squid-egress-control':
+        specifier: workspace:*
+        version: link:../egress-control
       '@squidharness/squid-fs':
         specifier: workspace:*
         version: link:../../fs/fs
@@ -16624,6 +16715,9 @@ importers:
       '@squidharness/squid-deepseek-llm-api-extensions':
         specifier: workspace:*
         version: link:../../packages/llm/deepseek-llm-api-extensions
+      '@squidharness/squid-egress-control':
+        specifier: workspace:*
+        version: link:../../packages/llm/egress-control
       '@squidharness/squid-file-reference':
         specifier: workspace:*
         version: link:../../packages/context/file-reference
@@ -16684,6 +16778,9 @@ importers:
       '@squidharness/squid-llm-retry':
         specifier: workspace:*
         version: link:../../packages/llm/llm-retry
+      '@squidharness/squid-llm-vision-bridge':
+        specifier: workspace:*
+        version: link:../../packages/llm/llm-vision-bridge
       '@squidharness/squid-mcp-client':
         specifier: workspace:*
         version: link:../../packages/mcp/mcp-client

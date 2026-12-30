@@ -53,6 +53,7 @@
     "@squidharness/squid-credentials-local": "workspace:*",
     "@squidharness/squid-deepseek-account-platform": "workspace:*",
     "@squidharness/squid-deepseek-llm-api-extensions": "workspace:*",
+    "@squidharness/squid-egress-control": "workspace:*",
     "@squidharness/squid-fs-local": "workspace:*",
     "@squidharness/squid-fs-observation-policy": "workspace:*",
     "@squidharness/squid-fs-sandbox": "workspace:*",

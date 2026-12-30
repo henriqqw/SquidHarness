@@ -30,6 +30,7 @@ import type {
   Api,
   AuthContext,
   CredentialStore,
+  FetchFunction,
   Model,
   Models,
   ModelThinkingLevel,
@@ -109,6 +110,8 @@ export interface PiAiAdapterOptions {
   auth: PiAiAuthInjection
   /** Resolve the optional durable attachment service at request time. */
   resolveAttachments?: () => AttachmentStore | undefined
+  /** Resolve the per-request fetch wrapper for a profile carrying wire identity or proxies. */
+  fetchFor?: (provider: string, profile: ResolvedPiAiProviderProfile) => FetchFunction | undefined
   /** Bridge one attachment reference into the current model-tool execution world. */
   resolveImageAccess?: (attachments: AttachmentStore, ref: ImageAttachmentRef) => ImageAttachmentAccess | undefined
   /**
@@ -425,12 +428,14 @@ export class PiAiAdapter extends LlmAdapter {
             maxBytes: profile.requestImageMaxBytes,
           },
         }, onReplayDegrade)
+      const egressFetch = this.config.fetchFor?.(options.provider, profile)
       // Only an API that hands `fetch` to its HTTP client gets the observer;
       // the others keep their own transport unchanged.
-      const observer = OBSERVED_FETCH_APIS.has(model.api) ? observeResponses() : undefined
+      const observer = OBSERVED_FETCH_APIS.has(model.api) ? observeResponses(egressFetch) : undefined
+      const fetch = observer?.fetch ?? egressFetch
       const events = snapshot.models.streamSimple(model, context, {
         ...profileOptions(profile, reasoning, apiKey),
-        ...observer === undefined ? {} : { fetch: observer.fetch },
+        ...fetch === undefined ? {} : { fetch },
         ...options.temperature === undefined ? {} : { temperature: options.temperature },
         ...options.maxTokens === undefined ? {} : { maxTokens: options.maxTokens },
         ...options.sessionId === undefined ? {} : { sessionId: String(options.sessionId) },

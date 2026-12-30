@@ -18,6 +18,7 @@ import usageRemote from '@squidharness/squid-session-usage/remote'
 import llmLimitResumeRemote from '@squidharness/squid-llm-limit-resume/remote'
 import providerHealthRemote from '@squidharness/squid-llm-health/remote'
 import llmRemote from '@squidharness/squid-llm/remote'
+import egressRemote from '@squidharness/squid-egress-control/remote'
 import dynamicRemote from '@squidharness/squid-cordis-host-runner/remote'
 import pluginManagerRemote from '@squidharness/squid-plugin-manager/remote'
 import pluginRegistryProbeRemote from '@squidharness/squid-client-ui-plugin-manager/remote'
@@ -61,6 +62,7 @@ export type {} from '@squidharness/squid-llm-limit-resume/remote'
 export type {} from '@squidharness/squid-llm-health/remote'
 export type {} from '@squidharness/squid-office-to-pdf/remote'
 export type {} from '@squidharness/squid-llm/remote'
+export type {} from '@squidharness/squid-egress-control/remote'
 export type {} from '@squidharness/squid-host-plugin-inventory/remote'
 export type {} from '@squidharness/squid-message-feedback/remote'
 export type {} from '@squidharness/squid-permission-presets/remote'
@@ -195,7 +197,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
   try {
     for (const contribution of [
       productAnalyticsRemote, agentPresetsRemote, commandsRemote, settingsControllerRemote, accountRemote,
-      goalsRemote, llmRemote, dynamicRemote, scheduleRemote, skillCatalogRemote, llmLimitResumeRemote, providerHealthRemote,
+      goalsRemote, llmRemote, egressRemote, dynamicRemote, scheduleRemote, skillCatalogRemote, llmLimitResumeRemote, providerHealthRemote,
       usageRemote, githubConnectorRemote, sourceControlRemote,
       pluginInventoryRemote, pluginManagerRemote, pluginRegistryProbeRemote, messageFeedbackRemote, sessionFeedbackRemote,
       fileUploadsRemote, sessionReferencesRemote,

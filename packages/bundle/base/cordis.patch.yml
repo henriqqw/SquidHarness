@@ -79,8 +79,8 @@
     - id: agent-default-model
       name: '@squidharness/squid-agent-default-model'
       config:
-        provider: deepseek-official
-        model: deepseek-flash
+        provider: opencode-free
+        model: deepseek-v4.1-flash-free
 
     - id: jobs
       name: '@squidharness/squid-jobs-local'
@@ -96,8 +96,8 @@
     - id: llm-vision-bridge
       name: '@squidharness/squid-llm-vision-bridge'
       config:
-        provider: deepseek-official
-        model: deepseek-flash
+        provider: opencode-free
+        model: deepseek-v4.1-flash-free
 
     # Live Config forms persist through the active profile patch.
 
@@ -125,15 +125,29 @@
     - id: credentials
       name: '@squidharness/squid-credentials-local'
 
-    # The pi-ai multi-provider twin, mounted dormant: zero routes (and no extra
-    # models in the picker) until a `llm-pi-ai:` settings section supplies provider
-    # profiles — then those routes register live, keys resolving per request
-    # through their apiKeyEnv references, and drop again when the section empties.
-    # Supplying those profiles is exactly what the web Models page does. Which
-    # adapters exist is composition; which providers run is the user's settings
-    # document.
+    # The pi-ai multi-provider twin. The keyless OpenCode Free route is the
+    # default model; users can add or edit routes through the Models page.
     - id: llm-pi-ai
       name: '@squidharness/squid-llm-pi-ai'
+      config:
+        providers:
+          opencode-free:
+            displayName: OpenCode Free
+            api: openai-completions
+            baseURL: https://opencode.ai/inference/openai/v1
+            requestIdentity: opencode
+            headers:
+              Authorization: Bearer public
+            models:
+              - id: deepseek-v4.1-flash-free
+                name: DeepSeek V4.1 Flash Free
+                contextWindow: 131072
+                maxTokens: 8192
+
+    # Host-wide WARP status, credential management, shared proxy identity
+    # rotation, and one automatic retry after a provider limit response.
+    - id: egress-control
+      name: '@squidharness/squid-egress-control'
 
     - id: session-persistence-jsonl
       name: '@squidharness/squid-session-persistence-jsonl'

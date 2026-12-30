@@ -34,6 +34,7 @@
     "@squidharness/squid-attachment": "workspace:*",
     "@squidharness/squid-authorization": "workspace:*",
     "@squidharness/squid-credentials": "workspace:*",
+    "@squidharness/squid-egress-control": "workspace:*",
     "@squidharness/squid-fs": "workspace:*",
     "@squidharness/squid-launch-environment": "workspace:*",
     "@squidharness/squid-llm": "workspace:*",
@@ -44,13 +45,15 @@
     "@squidharness/squid-brand": "workspace:*",
     "@squidharness/squid-util-values": "workspace:*",
     "@squidharness/schemastery": "workspace:~",
-    "@earendil-works/pi-ai": "^1.0.2"
+    "@earendil-works/pi-ai": "^1.0.2",
+    "undici": "^8.10.2"
   },
   "devDependencies": {
     "@squidharness/cordis": "workspace:~",
     "@squidharness/squid-attachment": "workspace:*",
     "@squidharness/squid-authorization": "workspace:*",
     "@squidharness/squid-credentials": "workspace:*",
+    "@squidharness/squid-egress-control": "workspace:*",
     "@squidharness/squid-fs": "workspace:*",
     "@squidharness/squid-launch-environment": "workspace:*",
     "@squidharness/squid-llm": "workspace:*",

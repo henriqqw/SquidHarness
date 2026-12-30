@@ -70,6 +70,9 @@
       "path": "../../llm/llm"
     },
     {
+      "path": "../../llm/egress-control"
+    },
+    {
       "path": "../../preset/agent-preset-registry"
     },
     {

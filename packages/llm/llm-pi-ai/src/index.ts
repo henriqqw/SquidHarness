@@ -70,6 +70,7 @@ import { catalogModels, catalogProvider, catalogProviderIds } from './catalog.ts
 import { assertServiceable, Config, resolveProfiles } from './config.ts'
 import type { ResolvedPiAiProviderProfile } from './config.ts'
 import { discoverModels } from './discovery.ts'
+import { createProfileFetch } from './egress.ts'
 import type { StoredModelDiscoveryProfile } from './discovery.ts'
 import { registerPiAiFlows } from './login.ts'
 
@@ -247,10 +248,20 @@ export function apply(ctx: Context, config: Config): void {
   // through `ctx` per call, so they stay correct across the collection rebuilds
   // a configuration change causes, and a sign-in survives one.
   const auth = { credentials: credentialStoreFrom(ctx), authContext: authContextFrom(ctx) }
+  const profileFetches = new WeakMap<ResolvedPiAiProviderProfile, ReturnType<typeof createProfileFetch>>()
   const adapter = new PiAiAdapter({
     profiles,
     resolveApiKey,
     auth,
+    fetchFor: (_provider, profile) => {
+      if (profile.requestIdentity === undefined && profile.egress.proxies.length === 0) return undefined
+      let fetch = profileFetches.get(profile)
+      if (fetch === undefined) {
+        fetch = createProfileFetch(profile, ctx.get('egress'))
+        profileFetches.set(profile, fetch)
+      }
+      return fetch
+    },
     resolveAttachments: () => ctx.get('attachments'),
     resolveImageAccess: (attachments, ref) => resolveImageAttachmentAccess(
       attachments,

@@ -37,18 +37,20 @@ export interface ResponseObserver {
 }
 
 /**
- * Create a fetch that forwards to the `globalThis.fetch` current at call time,
- * so a global dispatcher such as the proxy that `squid-http-proxy` installs keeps
- * routing the request. It passes no dispatcher, returns the `Response`
- * unchanged, and never reads or clones its body.
+ * Create a fetch that forwards to `baseFetch` (the `globalThis.fetch` current
+ * at call time by default), so a global dispatcher such as the proxy that
+ * `squid-http-proxy` installs keeps routing the request. It passes no
+ * dispatcher, returns the `Response` unchanged, and never reads or clones its
+ * body.
+ * @param baseFetch - transport fetch to observe; defaults to `globalThis.fetch`.
  * @returns the fetch and a reader of the facts it recorded.
  */
-export function observeResponses(): ResponseObserver {
+export function observeResponses(baseFetch: typeof globalThis.fetch = globalThis.fetch): ResponseObserver {
   let failure: Pick<LlmFailure, 'status' | 'providerRetryAfterMs'> = {}
   let requestId: LlmFailure['requestId']
   return {
     fetch: async (input, init) => {
-      const response = await globalThis.fetch(input, init)
+      const response = await baseFetch(input, init)
       const parsed = parseProviderHeaders(response.headers, { now: Date.now() })
       requestId = parsed.requestId
       if (response.status >= 400) {
