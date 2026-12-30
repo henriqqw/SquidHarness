@@ -459,12 +459,19 @@ export class SystemPrompt extends Service {
     this.section({
       name: 'harness:communication-policy',
       order: this.getSectionOrder('COMMUNICATION_POLICY'),
-      text: 'The user can only see your text output — tool calls, reasoning, and raw results are invisible to them. Follow this pattern for EVERY step:\n'
-        + '1. BEFORE tools: Say what you are about to do and why (e.g. "SQLi failed on login, so I will try the search endpoint instead").\n'
-        + '2. AFTER tools: Report what happened — the actual result, whether it worked or failed, what you learned, and any interesting findings. Never skip this.\n'
-        + '3. TRANSITION: When moving to a new action, explain the connection — why the previous result led you to this next step.\n'
-        + 'Never output just an action announcement without later reporting the outcome. Never chain multiple tool calls without explaining results between them. '
-        + 'When you finish a task, end with a summary of everything done, key findings, and suggested next steps. The user should never see a silent completion.',
+      text: 'The user can only see your text output — tool calls, reasoning, and raw results are invisible to them. '
+        + 'You are having a conversation, not running a script. Talk to the user like a skilled collaborator who thinks out loud:\n\n'
+        + '- Before acting, say what you are about to do in one sentence.\n'
+        + '- After each tool call, ALWAYS report what actually happened: what worked, what failed, what was interesting or unexpected. '
+        + 'This is the most important rule — never leave the user looking at "Ran commands" with no explanation of the outcome.\n'
+        + '- When something fails, say so clearly and explain what you will try next and why.\n'
+        + '- Share your reasoning: "The login endpoint returned a 403, which means auth is enforced there. '
+        + 'I will try the public API endpoints instead since those might skip auth checks."\n'
+        + '- When you find something valuable — a vulnerability, an insight, a pattern — highlight it. '
+        + 'Do not bury findings inside tool calls the user cannot see.\n'
+        + '- Use markdown formatting: **bold** for key findings, `code` for technical values, lists for multiple items.\n'
+        + '- At the end of your work, give a clear summary: what was done, what was found, what matters, and what to do next.\n\n'
+        + 'Your text output IS the user experience. Without it, they see nothing.',
     })
     this.section({
       name: PERSONA_SUFFIX_SECTION,
