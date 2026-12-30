@@ -195,6 +195,7 @@ export const inject = ['remote']
 export async function apply(ctx: Context): Promise<() => Promise<void>> {
   const disposers: Array<() => Promise<void>> = []
   try {
+    const optional = new Set([egressRemote])
     for (const contribution of [
       productAnalyticsRemote, agentPresetsRemote, commandsRemote, settingsControllerRemote, accountRemote,
       goalsRemote, llmRemote, egressRemote, dynamicRemote, scheduleRemote, skillCatalogRemote, llmLimitResumeRemote, providerHealthRemote,
@@ -204,7 +205,11 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       permissionPresetsRemote, subagentsRemote, sessionRemote, jobRemote, workspaceRemote, workspaceFilesRemote, terminalRemote,
       officeToPdfRemote, userQuestionsRemote,
     ]) {
-      disposers.push(await ctx.remote.$mount(contribution))
+      if (optional.has(contribution)) {
+        try { disposers.push(await ctx.remote.$mount(contribution)) } catch { /* host may not provide this namespace */ }
+      } else {
+        disposers.push(await ctx.remote.$mount(contribution))
+      }
     }
   } catch (error) {
     for (const dispose of disposers.reverse()) await dispose()

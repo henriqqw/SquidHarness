@@ -141,7 +141,7 @@ export default class EgressControlService extends TypertRemoteService implements
   static inject = ['subprocess', 'credentials']
 
   static Config: z<Config> = z.object({
-    warpBinary: z.string(),
+    warpBinary: z.string().default('warp-cli'),
     warpStatePaths: z.array(z.string()).default([]),
     licenseCredentialRef: z.string().default(DEFAULT_LICENSE_REF),
     keyRefs: z.array(z.string()).default([]),

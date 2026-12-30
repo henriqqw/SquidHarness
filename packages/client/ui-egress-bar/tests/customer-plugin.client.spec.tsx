@@ -57,7 +57,7 @@ async function bench() {
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   await runtime.declare({ 'conversation.composer.dock': { kind: 'list', scope: 'session' } })
-  const feature = await runtime.mount({ inject: [...inject], apply })
+  const feature = await runtime.mount({ inject, apply })
   return { runtime, egress, locale, feature }
 }
 

@@ -32,14 +32,16 @@ declare module '@squidharness/squid-client-ui-slots' {
 /** Dictionary namespace owned by this plugin. */
 const NS = 'egressBar'
 
-/** Required services for the composer-dock entry, egress Remote, and copy. */
-export const inject = ['slots', 'locale', 'remote', 'remote.egress']
+/** Services for the composer-dock entry, egress Remote, and copy. */
+export const inject = { slots: true, locale: true, remote: true, 'remote.egress': false } as const
 
 /**
  * Client plugin body: the composer-dock egress bar entry.
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
+  if (!ctx.remote.egress) return
+
   ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'ui-egress-bar: dictionaries')
 
   ctx.slots.inject('conversation.composer.dock', () => {
