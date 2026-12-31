@@ -521,19 +521,20 @@ export class InfinityController implements QuotaRecoveryHost {
     }
   }
 
-  /** Handle a failed rotation: release the route, restore Mullvad, clear markers, record history. */
+  /** Handle a failed rotation: re-prepare the lane so the proxy stays usable. */
   private async rotationFailed(lane: Lane, startedAt: number, failure: InfinityError): Promise<RotationOutcome> {
-    try {
-      await lane.release(this.disposed.signal)
-    } catch (error) {
-      this.lastError = toInfinityError(error, 'LANE_RELEASE')
-    }
-    this.active = undefined
-    await this.persistRuntime().catch(() => undefined)
     await clearQuotaMarkers(this.opencodeStateDir).catch(() => undefined)
-    await this.commitState({ ...this.persisted, lane: 'none' }).catch(() => undefined)
     this.lastError = failure
     await this.record('rotate', lane.id, startedAt, false, { error: failure })
+    try {
+      await lane.prepare(this.disposed.signal)
+      this.active = lane
+    } catch {
+      try { await lane.release(this.disposed.signal) } catch { /* best effort */ }
+      this.active = undefined
+      await this.persistRuntime().catch(() => undefined)
+      await this.commitState({ ...this.persisted, lane: 'none' }).catch(() => undefined)
+    }
     return { kind: 'failed', error: failure }
   }
 

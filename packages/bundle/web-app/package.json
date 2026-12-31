@@ -213,7 +213,9 @@
     "@squidharness/squid-api-account-controller": "workspace:*",
     "@squidharness/squid-client-ui-settings-account": "workspace:*",
     "@squidharness/squid-client-shortcuts": "workspace:*",
-    "@squidharness/squid-client-ui-shortcuts": "workspace:*"
+    "@squidharness/squid-client-ui-shortcuts": "workspace:*",
+    "@squidharness/squid-experimental-infinity": "workspace:*",
+    "@squidharness/squid-experimental-client-ui-settings-infinity": "workspace:*"
   },
   "peerDependencies": {
     "@squidharness/cordis": "workspace:~",

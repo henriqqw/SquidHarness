@@ -2941,6 +2941,12 @@ importers:
       '@squidharness/squid-event-queue':
         specifier: workspace:*
         version: link:../../core/event-queue
+      '@squidharness/squid-experimental-client-ui-settings-infinity':
+        specifier: workspace:*
+        version: link:../../experimental/client-ui-settings-infinity
+      '@squidharness/squid-experimental-infinity':
+        specifier: workspace:*
+        version: link:../../experimental/infinity
       '@squidharness/squid-file-reference':
         specifier: workspace:*
         version: link:../../context/file-reference

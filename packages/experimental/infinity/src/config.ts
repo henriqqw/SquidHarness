@@ -120,7 +120,7 @@ export const Config: z<Config> = z.object({
   timeoutRetryDelayMs: boundedInt(0, 600_000, 30_000),
   resetOpencodeState: z.boolean().default(true),
   lockStaleMs: boundedInt(1000, 86_400_000, 120_000),
-  cidrPrefixV4: boundedInt(8, 32, 24),
+  cidrPrefixV4: boundedInt(8, 32, 32),
   cidrPrefixV6: boundedInt(16, 128, 48),
 })
 

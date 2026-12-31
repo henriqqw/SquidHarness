@@ -158,6 +158,14 @@
     # mode control and the failure-row buttons.
     - id: llm-limit-resume
       name: '@squidharness/squid-llm-limit-resume'
+    # Squid Infinity: OpenCode Free-quota recovery with WARP/Proton egress rotation.
+    - id: infinity
+      name: '@squidharness/squid-experimental-infinity'
+
+    # Squid Infinity settings card: master switch, lane controls, live status.
+    - id: ui-settings-infinity
+      name: '@squidharness/squid-experimental-client-ui-settings-infinity'
+
     # Zen LLM adapter: Claude.ai web interface via the SQUID LLM seam.
     - id: llm-zen
       name: '@squidharness/squid-llm-zen'

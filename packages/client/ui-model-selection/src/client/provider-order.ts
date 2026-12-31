@@ -7,7 +7,7 @@ export const COMBO_PROVIDER = 'combo'
 
 function rank(id: string): number {
   if (id === COMBO_PROVIDER) return 0
-  if (id === 'opencode-free') return 1
+  if (id === 'opencode-chat' || id === 'opencode-free') return 1
   if (id === 'deepseek-account') return 2
   return id === 'deepseek-official' ? 3 : 4
 }

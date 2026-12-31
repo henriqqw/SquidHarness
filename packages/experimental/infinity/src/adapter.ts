@@ -27,7 +27,7 @@ import { writeFileAtomic } from './state.ts'
 import type { QuotaRecoveryHost, QuotaRecoveryOutcome } from './types.ts'
 
 /** Provider routes served by this adapter. */
-export const PROVIDER_ROUTES = ['opencode-chat', 'opencode-api'] as const
+export const PROVIDER_ROUTES = ['opencode-chat'] as const
 
 /** Default free model id shipped in the OpenCode catalog. */
 export const DEFAULT_MODEL_ID = 'deepseek-v4.1-flash-free'
