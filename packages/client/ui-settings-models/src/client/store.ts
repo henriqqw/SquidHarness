@@ -71,8 +71,8 @@ export function joinProviderDirectory(
     })
   }
   return rows.toSorted((left, right) =>
-    (left.provider === 'deepseek-account' ? 0 : left.provider === 'deepseek-official' ? 1 : 2)
-      - (right.provider === 'deepseek-account' ? 0 : right.provider === 'deepseek-official' ? 1 : 2))
+    (left.provider === 'opencode-chat' ? 0 : left.provider === 'deepseek-account' ? 1 : left.provider === 'deepseek-official' ? 2 : 3)
+      - (right.provider === 'opencode-chat' ? 0 : right.provider === 'deepseek-account' ? 1 : right.provider === 'deepseek-official' ? 2 : 3))
 }
 
 /** One provider row the page renders. */
@@ -234,7 +234,7 @@ export class ModelsSettingsStore {
         entry,
         configured,
         removable,
-        apiKeyEnv: entry.provider === 'deepseek-account' ? undefined : apiKeyEnvOf(namespace, entry.settingsPath, this.schema),
+        apiKeyEnv: entry.provider === 'deepseek-account' || entry.provider === 'opencode-chat' ? undefined : apiKeyEnvOf(namespace, entry.settingsPath, this.schema),
         credential: undefined,
       }
     })

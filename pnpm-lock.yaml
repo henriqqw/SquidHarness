@@ -9553,6 +9553,9 @@ importers:
       '@squidharness/cordis':
         specifier: workspace:~
         version: link:../../../vendor/cordis
+      '@squidharness/cordis-plugin-loader':
+        specifier: workspace:~
+        version: link:../../../vendor/loader
       '@squidharness/squid-host-webserver':
         specifier: workspace:*
         version: link:../../host/webserver

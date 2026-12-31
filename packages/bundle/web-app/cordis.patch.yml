@@ -734,6 +734,14 @@
 - id: tool-web
   disabled: true
 
+# The native DeepSeek adapters are superseded by Squid Infinity on the web
+# surface; the user's DeepSeek COMBO routes through llm-pi-ai and is unaffected.
+- id: llm-deepseek
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
 # The preset selection registry. The shipped preset declarations follow as
 # separate patch files under `presets/`, listed after this file in
 # `package.json` `squid.bundle.patch`.

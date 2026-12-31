@@ -4,6 +4,7 @@
  * @module @squidharness/squid-experimental-infinity
  */
 
+import type {} from '@squidharness/cordis-plugin-loader'
 import type { Context } from '@squidharness/cordis'
 import type {} from '@squidharness/squid-llm'
 import type {} from '@squidharness/squid-host-webserver'
@@ -32,6 +33,10 @@ export const inject = ['llm', 'webServer', 'connection']
 export function apply(ctx: Context, config: Config): void {
   const controller = new InfinityController(config)
   const adapter = new OpenCodeInfinityAdapter(controller.config, controller)
+
+  ctx.llm.registerConfigurableProviders([
+    { provider: 'opencode-chat', displayName: 'Squid Infinity', settingsNs: ctx.fiber.entry?.options.id ?? name, settingsPath: [] },
+  ])
 
   ctx.effect(() => {
     const release = ctx.llm.registerAdapter([...PROVIDER_ROUTES], adapter)
