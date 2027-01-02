@@ -35,11 +35,14 @@ function expectedFailure(error: ManualCompactionError): CommandResult {
         kind: 'error',
         text: 'The history selected for compaction changed before it could be replaced. The attempt is recorded in the session log.',
       }
-    case 'summary':
+    case 'summary': {
+      const cause = error.cause instanceof Error ? error.cause.message : ''
+      const detail = cause.length > 0 ? ` (${cause})` : ''
       return {
         kind: 'error',
-        text: 'Compaction could not produce a useful summary. The attempt is recorded in the session log.',
+        text: `Compaction could not produce a useful summary${detail}. The attempt is recorded in the session log.`,
       }
+    }
     case 'commit':
       return {
         kind: 'error',

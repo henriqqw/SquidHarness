@@ -9,7 +9,7 @@ import z from '@squidharness/schemastery'
 import { CompactionEngine, ManualCompactionError } from '@squidharness/squid-compaction'
 import type { CompactionResult, CompactionTrigger } from '@squidharness/squid-compaction'
 import type { Session, SessionSeq } from '@squidharness/squid-session'
-import { CONTEXT_WINDOW_EXCEEDED_CODE } from '@squidharness/squid-llm'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, isContextWindowExceededError } from '@squidharness/squid-llm'
 import type { LlmCallConfig } from '@squidharness/squid-llm'
 import { assertNever } from '@squidharness/squid-util-values'
 import type { Agent, PreStepDecision } from '@squidharness/squid-agent'
@@ -44,6 +44,20 @@ export type {
   ResolvedRetention,
   ResolvedTargetPolicy,
 } from './types.ts'
+
+const SUMMARY_RETRIES = 2
+const MAX_CONTEXT_SHRINK_RETRIES = 8
+
+function isContextWindowError(error: unknown): boolean {
+  if (error instanceof LlmError && error.failure.code === CONTEXT_WINDOW_EXCEEDED_CODE) return true
+  const check = (err: unknown): boolean => {
+    const msg = err instanceof Error ? err.message : String(err)
+    return isContextWindowExceededError(msg)
+  }
+  if (check(error)) return true
+  if (error instanceof Error && error.cause !== undefined) return check(error.cause)
+  return false
+}
 
 /** Resolve the exact provider/model durably routed for the latest request. */
 function routedTarget(
@@ -253,7 +267,25 @@ export class BasicCompactionEngine extends CompactionEngine {
     const config = target === undefined
       ? this.config
       : resolveTargetPolicy(this.config, target)
-    return summarizeWithLlm(this.ctx, config, input, agent, signal)
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        return await summarizeWithLlm(this.ctx, config, input, agent, signal)
+      } catch (error: unknown) {
+        if (attempt >= SUMMARY_RETRIES || !(error instanceof LlmError)) throw error
+        signal?.throwIfAborted()
+        const { code, status, providerRetryAfterMs } = error.failure
+        const retryable = code === 'RATE_LIMIT' || code === 'SERVER'
+          || (status !== undefined && (status === 429 || status >= 500))
+        if (!retryable) throw error
+        const ms = providerRetryAfterMs ?? Math.min(2000 * 2 ** attempt, 10_000)
+        this.ctx.logger.info(`compaction summarization retry ${attempt + 1}/${SUMMARY_RETRIES} after ${ms}ms (${code})`)
+        await new Promise<void>((resolve, reject) => {
+          if (signal?.aborted) { reject(signal.reason); return }
+          const timer = setTimeout(resolve, ms)
+          signal?.addEventListener('abort', () => { clearTimeout(timer); reject(signal.reason) }, { once: true })
+        })
+      }
+    }
   }
 
   /**
@@ -391,28 +423,49 @@ export class BasicCompactionEngine extends CompactionEngine {
         const operationSignal = AbortSignal.any([agentSignal, signal])
         try {
           operationSignal.throwIfAborted()
-          const range = selectCompactableRange(
-            agent.session,
-            this.ctx.tokenMeter.measure(agent.session),
-            0,
+          let retainTokens = await this.safeManualRetainTokens(
+            agent, operationSignal,
           )
-          if (range === null) return null
-          return await compactSurfaceRegion(
-            this.regionDependencies(),
-            agent.session,
-            range.start,
-            range.end,
-            agent,
-            {
-              owner: null,
-              stability: 'selected-span',
-              ...sourceCommandId === undefined ? {} : { sourceCommandId },
-              flush: async () => {
-                await this.ctx.sessions.flush(agent.session)
-              },
-            },
-            operationSignal,
-          )
+          for (let shrink = 0; ; shrink += 1) {
+            operationSignal.throwIfAborted()
+            const measurement = this.ctx.tokenMeter.measure(agent.session)
+            const range = selectCompactableRange(
+              agent.session, measurement, retainTokens,
+            )
+            if (range === null) return null
+            try {
+              return await compactSurfaceRegion(
+                this.regionDependencies(),
+                agent.session,
+                range.start,
+                range.end,
+                agent,
+                {
+                  owner: null,
+                  stability: 'selected-span',
+                  ...sourceCommandId === undefined ? {} : { sourceCommandId },
+                  flush: async () => {
+                    await this.ctx.sessions.flush(agent.session)
+                  },
+                },
+                operationSignal,
+              )
+            } catch (error: unknown) {
+              if (shrink >= MAX_CONTEXT_SHRINK_RETRIES
+                || !isContextWindowError(error)) throw error
+              operationSignal.throwIfAborted()
+              const rangeTokens = retainTokens === 0
+                ? measurement.totalTokens
+                : measurement.totalTokens - retainTokens
+              retainTokens = measurement.totalTokens
+                - Math.floor(rangeTokens / 2)
+              this.ctx.logger.info(
+                'compaction input exceeds model context; '
+                + `shrinking range to ~${measurement.totalTokens - retainTokens} tokens `
+                + `(attempt ${shrink + 1}/${MAX_CONTEXT_SHRINK_RETRIES})`,
+              )
+            }
+          }
         } catch (error: unknown) {
           if (agentSignal.aborted && operationSignal.reason === agentSignal.reason) {
             throw new ManualCompactionError(
@@ -431,6 +484,34 @@ export class BasicCompactionEngine extends CompactionEngine {
         'manual compaction requires an idle agent with no waking queued work',
         { cause: error },
       )
+    }
+  }
+
+  private async safeManualRetainTokens(
+    agent: Agent,
+    signal: AbortSignal,
+  ): Promise<number> {
+    const target = conversationTarget(agent)
+    if (target === undefined) return 0
+    const policy = resolveTargetPolicy(this.config, target)
+    const summaryTarget = policy.summarizationProvider.length > 0
+      ? { provider: policy.summarizationProvider, model: policy.summarizationModel }
+      : routedTarget(agent.session) ?? target
+    try {
+      const info = await this.ctx.llm.resolveModelInfo(
+        summaryTarget.provider, summaryTarget.model, signal,
+      )
+      if (info.context?.contextWindow === undefined) return 0
+      const outputBudget = policy.maxTokens ?? 65_536
+      const maxInputTokens = Math.floor(info.context.contextWindow * 0.7)
+        - outputBudget
+      if (maxInputTokens <= 0) return 0
+      const measurement = this.ctx.tokenMeter.measure(agent.session)
+      return measurement.totalTokens > maxInputTokens
+        ? measurement.totalTokens - maxInputTokens
+        : 0
+    } catch {
+      return 0
     }
   }
 
