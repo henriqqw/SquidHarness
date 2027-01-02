@@ -45,7 +45,7 @@ export type {
   ResolvedTargetPolicy,
 } from './types.ts'
 
-const SUMMARY_RETRIES = 2
+const SUMMARY_RETRIES = 3
 const MAX_CONTEXT_SHRINK_RETRIES = 8
 
 function isContextWindowError(error: unknown): boolean {
@@ -274,8 +274,8 @@ export class BasicCompactionEngine extends CompactionEngine {
         if (attempt >= SUMMARY_RETRIES || !(error instanceof LlmError)) throw error
         signal?.throwIfAborted()
         const { code, status, providerRetryAfterMs } = error.failure
-        const retryable = code === 'RATE_LIMIT' || code === 'SERVER'
-          || (status !== undefined && (status === 429 || status >= 500))
+        const retryable = code === 'RATE_LIMIT' || code === 'SERVER' || code === 'QUOTA'
+          || (status !== undefined && (status === 402 || status === 429 || status >= 500))
         if (!retryable) throw error
         const ms = providerRetryAfterMs ?? Math.min(2000 * 2 ** attempt, 10_000)
         this.ctx.logger.info(`compaction summarization retry ${attempt + 1}/${SUMMARY_RETRIES} after ${ms}ms (${code})`)
